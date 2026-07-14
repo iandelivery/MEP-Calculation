@@ -1,0 +1,23 @@
+|Name|Material|Temperature Rating|Insulation|Max Size|
+|---|---|---|---|---|
+|E-应急照明|铜||WDZCN-RYJS|4|
+|E-照明|铜||WDZ-BYJ|300|
+|E-照明-消防|铜||WDZN-BYJ|300|
+|E-动力|铜||WDZ-YJY|300|
+|E-动力-消防-耐火|铜||WDZN-YJY|300|
+|E-动力-消防-矿物绝缘|铜||NG-A(BTLY)|300|
+|E-插座|铜||WDZ-BYJ|300|
+|E-插座-消防|铜||WDZN-BYJ|300|
+|F-信号|铜||WDZN-RYS|4|
+|F-电源|铜||WDZN-BYJ|4|
+|F-信号+电源|铜||WDZN-RYS+WDZN-BYJ|4|
+|F-消防广播|铜||WDZN-RYS|4|
+|F-消防电话|铜||WDZN-RYS|4|
+|F-控制|铜||WDZN-KYY|4|
+|F-电气火灾监控|铜||WDZN-RYSP|4|
+|F-消防电源监控|铜||WDZN-RYS+WDZN-BYJ|4|
+|F-应急照明控制通讯|铜||WDZN-RYS|4|
+|F-防火门通讯|铜||WDZN-RYS|4|
+|F-防火门信号+电源|铜||WDZN-RYS+WDZN-BYJ|4|
+|F-余压监控|铜||WDZN-RYS|4|
+|F-消防|铜||WDZN-RYS|4|
