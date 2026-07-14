@@ -1,0 +1,1 @@
+- Simplified SLD preview for a PDB

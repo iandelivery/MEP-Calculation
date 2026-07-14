@@ -20,6 +20,10 @@
   - RSb(Fire Shutter B) (RSb-防火卷帘B)
   - DY(Power Supply) (DY-电源)
 
+### PDB Properties
+
+
+
 ## Cable Connection Type 进线方式
 
   - T(Tee)（T接）
