@@ -15,9 +15,9 @@
 
 *feature分支:
 
-- 纯前端任务：feat/fe-功能名 或 fix/fe-缺陷名
-- 纯 Rust 任务：feat/be-功能名 或 fix/be-缺陷名
-- 跨前后端联动任务：feat/功能名（无需前缀）
+- 纯前端任务：feature/fe-功能名 或 fix/fe-缺陷名
+- 纯 Rust 任务：feature/be-功能名 或 fix/be-缺陷名
+- 跨前后端联动任务：feature/功能名（无需前缀）
 
 ### Git Commit
 
@@ -25,7 +25,7 @@
 
 类型:
 
-- feat: 功能
+- feature: 新功能
 - fix: 修复 Bug 
 - docs: 文档变更（如修改本规范或架构文档） 
 - style: 代码格式调整（不影响业务逻辑的空格、分号等） 
