@@ -1,4 +1,4 @@
-# WiringType (Reference Data Entity)
+# WiringType
 
 - id: String (UUID)
 - name: String
