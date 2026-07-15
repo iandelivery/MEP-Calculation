@@ -51,10 +51,12 @@
 - EmergencyLighting
 - OutdoorLighting
 - Spare
+- AreaBased
 
 ### Electrical Fixture Properties
 
 - type
+- kx
 - pe
 - load_classification
-
+- is_fire
