@@ -1,0 +1,4 @@
+CircuitDestinationType
+
+- PDB
+- Fixture

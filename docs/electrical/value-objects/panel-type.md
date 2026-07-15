@@ -1,5 +1,6 @@
-## PDB
+# PanelType
 
+- Switchgear (开关柜)
 - Power Distribution Box DC (直流配电箱)
   - Emergency DC Power Supply (直流应急电源)
 - Power Distribution Box AC (交流配电箱)
@@ -20,50 +21,3 @@
   - RSb(Fire Shutter B) (RSb-防火卷帘B)
   - DY(Power Supply) (DY-电源)
 
-### PDB Properties
-
-- parent_panel_id
-- backup_parent_panel_id
-- upstream_circuit_id
-- upstream_backup_circuit_id
-- downstream_circuit_ids
-- supply_mode
-  - single
-  - dual
-- is_manual_override
-- pe_manual
-- kx_manual
-- cosphi_manual
-- pe_calculated
-- cosphi_calculated
-- voltage
-- phase
-  - one
-  - three
-- phase_distribution_mode
-  - manual
-  - auto
-- rating
-- surge_protector
-- type
-
-## Electrical Fixture
-
-- Lighting
-- Socket
-- ChargingPoint
-- Motor
-- Shutter
-- EmergencyLighting
-- OutdoorLighting
-- Spare
-- AreaBased
-
-### Electrical Fixture Properties
-
-- type
-- kx
-- pe
-- load_classification
-- is_fire
-- upstream_circuit_id
