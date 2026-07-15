@@ -22,8 +22,11 @@
 
 ### PDB Properties
 
-- parent_id
-- backup_parent_id
+- parent_panel_id
+- backup_parent_panel_id
+- upstream_circuit_id
+- upstream_backup_circuit_id
+- downstream_circuit_ids
 - supply_mode
   - single
   - dual
@@ -31,6 +34,8 @@
 - pe_manual
 - kx_manual
 - cosphi_manual
+- pe_calculated
+- cosphi_calculated
 - voltage
 - phase
   - one
@@ -39,6 +44,7 @@
   - manual
   - auto
 - rating
+- surge_protector
 - type
 
 ## Electrical Fixture
@@ -60,3 +66,4 @@
 - pe
 - load_classification
 - is_fire
+- upstream_circuit_id

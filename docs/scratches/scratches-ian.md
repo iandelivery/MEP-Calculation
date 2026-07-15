@@ -1,3 +1,4 @@
 - Simplified SLD preview for a PDB
 - Typical floor, repetitive panel
 - Conceptual analytical
+- Match properties
