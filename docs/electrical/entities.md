@@ -20,26 +20,41 @@
   - RSb(Fire Shutter B) (RSb-防火卷帘B)
   - DY(Power Supply) (DY-电源)
 
-## Cable Connection Type 进线方式
+### PDB Properties
 
-  - T(Tee)（T接）
-  - R(Radiation)（放射）
-  - P(Plug)（插接）
-  - L(Linked)（链接）
+- parent_id
+- backup_parent_id
+- supply_mode
+  - single
+  - dual
+- is_manual_override
+- pe_manual
+- kx_manual
+- cosphi_manual
+- voltage
+- phase
+  - one
+  - three
+- phase_distribution_mode
+  - manual
+  - auto
+- rating
+- type
 
-## Load Calculation Type
+## Electrical Fixture
 
-- Common（常规）
-- Fire（消防）
-- Motor（电动机）
+- Lighting
+- Socket
+- ChargingPoint
+- Motor
+- Shutter
+- EmergencyLighting
+- OutdoorLighting
+- Spare
 
-## Load Grade
+### Electrical Fixture Properties
 
-- Common（常规）
-- Fire（消防）
-- Secure（确保）
+- type
+- pe
+- load_classification
 
-## Rating Coefficient Type（额定电流系数类型）
-
-- Uniform（统一）
-- Motor（电动机）
