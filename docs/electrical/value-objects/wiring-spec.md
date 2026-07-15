@@ -1,16 +1,11 @@
 # WiringSpec
 
-导体与敷设方式值对象。
+回路导体与敷设方式值对象，对应 Revit 中 Wire + Conduit/CableTray 的物理路由信息。
 
-- wiring_type: WiringType（线缆型号，如 WDZ-BYJ、WDZN-YJY 等）
-- is_tray: bool（桥架敷设）
-- is_conduit: bool（穿管敷设）
-- conduit_type: Option<ConduitType>
-- tray_type: Option<TrayType>
+- wire_type_id: String（引用 WireType）
+- wiring_type: WiringType
+- raceway_type: RacewayType
+- conduit_type_id: Option<String>（引用 ConduitType）
+- cable_tray_type_id: Option<String>（引用 CableTrayType）
 - installation_type_1: WiringInstallationType
 - installation_type_2: Option<WiringInstallationType>
-
-## Constraints
-
-- is_tray 与 is_conduit 互斥，不可同时为 true
-- is_conduit 为 true 时，conduit_type 必须有值
