@@ -1,23 +1,4 @@
-## Circuit
-
-- Id
-- Name
-- WireType
-- LoadCalculationType
-- CircuitSwitchType
-- HasMeter
-- HasTransformer
-- HasContactor
-- HasThermalRelay
-- HasFuse
-- IsTray
-- IsConduit
-- ConduitType
-- ConduitType
-- InstallationType1
-- InstallationType2
-
-## CircuitBreakerType
+# CircuitBreakerType
 
 - BreakerWithIsolator（断路器-带隔离）
 - BreakerWithLeakageProtection（断路器-带漏电保护）
@@ -29,4 +10,3 @@
 - ContactorSwitch（接触器）
 - FuseSwitch（熔断式开关）
 - None（无）
-

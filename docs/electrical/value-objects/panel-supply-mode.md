@@ -1,0 +1,4 @@
+# PanelSupplyMode
+
+- Single
+- Dual

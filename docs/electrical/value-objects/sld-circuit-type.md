@@ -1,6 +1,4 @@
-## SLD Circuit Type
-
-系统图出现回路类型
+# SldCircuitType
 
 - ChargingPoint（充电桩）
 - EmergencyLighting（应急照明）
@@ -13,4 +11,4 @@
 - PumpControlbox（水泵控制箱）
 - Socket（插座）
 - Spare（备用）
-- TeePDB（T接箱）   
+- TeePDB（T接箱）
