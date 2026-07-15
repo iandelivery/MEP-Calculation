@@ -22,28 +22,39 @@
 
 ### PDB Properties
 
+- parent_id
+- backup_parent_id
+- supply_mode
+  - single
+  - dual
+- is_manual_override
+- pe_manual
+- kx_manual
+- cosphi_manual
+- voltage
+- phase
+  - one
+  - three
+- phase_distribution_mode
+  - manual
+  - auto
+- rating
+- type
 
+## Electrical Fixture
 
-## Cable Connection Type 进线方式
+- Lighting
+- Socket
+- ChargingPoint
+- Motor
+- Shutter
+- EmergencyLighting
+- OutdoorLighting
+- Spare
 
-  - T(Tee)（T接）
-  - R(Radiation)（放射）
-  - P(Plug)（插接）
-  - L(Linked)（链接）
+### Electrical Fixture Properties
 
-## Load Calculation Type
+- type
+- pe
+- load_classification
 
-- Common（常规）
-- Fire（消防）
-- Motor（电动机）
-
-## Load Grade
-
-- Common（常规）
-- Fire（消防）
-- Secure（确保）
-
-## Rating Coefficient Type（额定电流系数类型）
-
-- Uniform（统一）
-- Motor（电动机）
