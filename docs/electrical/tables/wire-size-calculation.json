@@ -1,0 +1,36 @@
+{
+    "MotorDirect": [
+        {
+            "McbRating": 10,
+            "ConductorCrossSection": 2.5,
+            "CableCount": 1,
+            "CableSpec": "4x2.5"
+        },
+        {
+            "McbRating": 16,
+            "ConductorCrossSection": 3.5,
+            "CableCount": 1,
+            "CableSpec": "4x2.5"
+        },
+        {
+            "McbRating": 225,
+            "ConductorCrossSection": 4,
+            "CableCount": 1,
+            "CableSpec": "4x4"
+        }
+    ],
+    "MotorWyeDelta": [
+        {
+            "McbRating": 10,
+            "ConductorCrossSection": 4,
+            "CableCount": 1,
+            "CableSpec": "7x4"
+        },
+        {
+            "McbRating": 16,
+            "ConductorCrossSection": 4,
+            "CableCount": 1,
+            "CableSpec": "7x4"
+        }
+    ]
+}
