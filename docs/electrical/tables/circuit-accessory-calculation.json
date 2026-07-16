@@ -1,0 +1,375 @@
+{
+    "common": [
+        {
+            "apparentCurrentLow": 0,
+            "apparentCurrentUp": 1.2,
+            "relayLow": 0.8,
+            "relayUp": 1.2,
+            "fuseAm": 4,
+            "fuseGg": 4,
+            "contactor": 9
+        },
+        {
+            "apparentCurrentLow": 1.2,
+            "apparentCurrentUp": 1.8,
+            "relayLow": 1.2,
+            "relayUp": 1.8,
+            "fuseAm": 4,
+            "fuseGg": 4,
+            "contactor": 9
+        },
+        {
+            "apparentCurrentLow": 1.8,
+            "apparentCurrentUp": 2.6,
+            "relayLow": 1.8,
+            "relayUp": 2.6,
+            "fuseAm": 4,
+            "fuseGg": 6,
+            "contactor": 9
+        },
+        {
+            "apparentCurrentLow": 2.6,
+            "apparentCurrentUp": 3.8,
+            "relayLow": 2.6,
+            "relayUp": 3.8,
+            "fuseAm": 4,
+            "fuseGg": 8,
+            "contactor": 12
+        },
+        {
+            "apparentCurrentLow": 3.8,
+            "apparentCurrentUp": 4.8,
+            "relayLow": 3.2,
+            "relayUp": 4.8,
+            "fuseAm": 6,
+            "fuseGg": 10,
+            "contactor": 18
+        },
+        {
+            "apparentCurrentLow": 4.8,
+            "apparentCurrentUp": 6,
+            "relayLow": 4,
+            "relayUp": 6,
+            "fuseAm": 8,
+            "fuseGg": 12,
+            "contactor": 25
+        },
+        {
+            "apparentCurrentLow": 6,
+            "apparentCurrentUp": 7,
+            "relayLow": 5,
+            "relayUp": 7,
+            "fuseAm": 10,
+            "fuseGg": 16,
+            "contactor": 32
+        },
+        {
+            "apparentCurrentLow": 7,
+            "apparentCurrentUp": 10,
+            "relayLow": 7,
+            "relayUp": 10,
+            "fuseAm": 12,
+            "fuseGg": 20,
+            "contactor": 32
+        },
+        {
+            "apparentCurrentLow": 10,
+            "apparentCurrentUp": 13,
+            "relayLow": 10,
+            "relayUp": 14,
+            "fuseAm": 16,
+            "fuseGg": 25,
+            "contactor": 38
+        },
+        {
+            "apparentCurrentLow": 13,
+            "apparentCurrentUp": 17,
+            "relayLow": 14,
+            "relayUp": 18,
+            "fuseAm": 25,
+            "fuseGg": 32,
+            "contactor": 38
+        },
+        {
+            "apparentCurrentLow": 17,
+            "apparentCurrentUp": 28,
+            "relayLow": 21,
+            "relayUp": 29,
+            "fuseAm": 32,
+            "fuseGg": 50,
+            "contactor": 40
+        },
+        {
+            "apparentCurrentLow": 28,
+            "apparentCurrentUp": 35,
+            "relayLow": 24,
+            "relayUp": 36,
+            "fuseAm": 40,
+            "fuseGg": 63,
+            "contactor": 40
+        },
+        {
+            "apparentCurrentLow": 35,
+            "apparentCurrentUp": 45,
+            "relayLow": 33,
+            "relayUp": 47,
+            "fuseAm": 50,
+            "fuseGg": 80,
+            "contactor": 50
+        },
+        {
+            "apparentCurrentLow": 45,
+            "apparentCurrentUp": 52,
+            "relayLow": 40,
+            "relayUp": 55,
+            "fuseAm": 63,
+            "fuseGg": 80,
+            "contactor": 50
+        },
+        {
+            "apparentCurrentLow": 52,
+            "apparentCurrentUp": 68,
+            "relayLow": 55,
+            "relayUp": 71,
+            "fuseAm": 80,
+            "fuseGg": 125,
+            "contactor": 80
+        },
+        {
+            "apparentCurrentLow": 68,
+            "apparentCurrentUp": 84,
+            "relayLow": 63,
+            "relayUp": 84,
+            "fuseAm": 100,
+            "fuseGg": 125,
+            "contactor": 95
+        },
+        {
+            "apparentCurrentLow": 84,
+            "apparentCurrentUp": 100,
+            "relayLow": 80,
+            "relayUp": 110,
+            "fuseAm": 125,
+            "fuseGg": 160,
+            "contactor": 110
+        },
+        {
+            "apparentCurrentLow": 100,
+            "apparentCurrentUp": 130,
+            "relayLow": 90,
+            "relayUp": 130,
+            "fuseAm": 125,
+            "fuseGg": 160,
+            "contactor": 150
+        },
+        {
+            "apparentCurrentLow": 130,
+            "apparentCurrentUp": 160,
+            "relayLow": 130,
+            "relayUp": 170,
+            "fuseAm": 160,
+            "fuseGg": 200,
+            "contactor": 185
+        },
+        {
+            "apparentCurrentLow": 160,
+            "apparentCurrentUp": 195,
+            "relayLow": 130,
+            "relayUp": 195,
+            "fuseAm": 200,
+            "fuseGg": 315,
+            "contactor": 225
+        },
+        {
+            "apparentCurrentLow": 195,
+            "apparentCurrentUp": 230,
+            "relayLow": 167,
+            "relayUp": 250,
+            "fuseAm": 250,
+            "fuseGg": 315,
+            "contactor": 265
+        },
+        {
+            "apparentCurrentLow": 230,
+            "apparentCurrentUp": 280,
+            "relayLow": 200,
+            "relayUp": 330,
+            "fuseAm": 315,
+            "fuseGg": 400,
+            "contactor": 265
+        },
+        {
+            "apparentCurrentLow": 280,
+            "apparentCurrentUp": 350,
+            "relayLow": 250,
+            "relayUp": 350,
+            "fuseAm": 400,
+            "fuseGg": 500,
+            "contactor": 330
+        },
+        {
+            "apparentCurrentLow": 350,
+            "apparentCurrentUp": 480,
+            "relayLow": 320,
+            "relayUp": 480,
+            "fuseAm": 450,
+            "fuseGg": 500,
+            "contactor": 400
+        }
+    ],
+    "motorDeltaWye": [
+        {
+            "apparentCurrentLow": 0,
+            "apparentCurrentUp": 18,
+            "relayLow": 8,
+            "relayUp": 12,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 16
+        },
+        {
+            "apparentCurrentLow": 18,
+            "apparentCurrentUp": 25.6,
+            "relayLow": 12,
+            "relayUp": 17,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 20
+        },
+        {
+            "apparentCurrentLow": 25.6,
+            "apparentCurrentUp": 32,
+            "relayLow": 17,
+            "relayUp": 25,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 25
+        },
+        {
+            "apparentCurrentLow": 32,
+            "apparentCurrentUp": 40,
+            "relayLow": 21,
+            "relayUp": 29,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 32
+        },
+        {
+            "apparentCurrentLow": 40,
+            "apparentCurrentUp": 50.4,
+            "relayLow": 24,
+            "relayUp": 36,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 37
+        },
+        {
+            "apparentCurrentLow": 50.4,
+            "apparentCurrentUp": 64,
+            "relayLow": 32,
+            "relayUp": 47,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 50
+        },
+        {
+            "apparentCurrentLow": 64,
+            "apparentCurrentUp": 80,
+            "relayLow": 38,
+            "relayUp": 55,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 65
+        },
+        {
+            "apparentCurrentLow": 80,
+            "apparentCurrentUp": 100,
+            "relayLow": 47,
+            "relayUp": 62,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 75
+        },
+        {
+            "apparentCurrentLow": 100,
+            "apparentCurrentUp": 108,
+            "relayLow": 55,
+            "relayUp": 80,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 95
+        },
+        {
+            "apparentCurrentLow": 108,
+            "apparentCurrentUp": 144,
+            "relayLow": 74,
+            "relayUp": 98,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 110
+        },
+        {
+            "apparentCurrentLow": 144,
+            "apparentCurrentUp": 168,
+            "relayLow": 90,
+            "relayUp": 130,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 145
+        },
+        {
+            "apparentCurrentLow": 168,
+            "apparentCurrentUp": 208,
+            "relayLow": 110,
+            "relayUp": 150,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 185
+        },
+        {
+            "apparentCurrentLow": 208,
+            "apparentCurrentUp": 252,
+            "relayLow": 130,
+            "relayUp": 170,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 210
+        },
+        {
+            "apparentCurrentLow": 252,
+            "apparentCurrentUp": 320,
+            "relayLow": 160,
+            "relayUp": 225,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 260
+        },
+        {
+            "apparentCurrentLow": 320,
+            "apparentCurrentUp": 380,
+            "relayLow": 200,
+            "relayUp": 250,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 260
+        },
+        {
+            "apparentCurrentLow": 380,
+            "apparentCurrentUp": 500,
+            "relayLow": 200,
+            "relayUp": 320,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 500
+        },
+        {
+            "apparentCurrentLow": 500,
+            "apparentCurrentUp": 630,
+            "relayLow": 300,
+            "relayUp": 400,
+            "fuseAm": null,
+            "fuseGg": null,
+            "contactor": 600
+        }
+    ]
+}
