@@ -1,5 +1,5 @@
-# WireSiz
-eCalculation
+# WireSizeCalculation
+
 - MotorDirect （电机直接启动）
 - MotorWyeDelta （电机三相四线制）
 - ThreePhase
