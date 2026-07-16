@@ -1,0 +1,26 @@
+{
+  "ratingMappings": [
+    { "low": 0, "up": 16, "rating": 16, "frame": 200 },
+    { "low": 16, "up": 25, "rating": 25, "frame": 320 },
+    { "low": 25, "up": 32, "rating": 32, "frame": 400 },
+    { "low": 32, "up": 40, "rating": 40, "frame": 630 },
+    { "low": 40, "up": 50, "rating": 50, "frame": 630 },
+    { "low": 50, "up": 63, "rating": 63, "frame": 800 },
+    { "low": 63, "up": 80, "rating": 80, "frame": 1000 },
+    { "low": 80, "up": 100, "rating": 100, "frame": 1250 },
+    { "low": 100, "up": 125, "rating": 125, "frame": 1600 },
+    { "low": 125, "up": 160, "rating": 160, "frame": 2000 },
+    { "low": 160, "up": 200, "rating": 200, "frame": 2500 },
+    { "low": 200, "up": 250, "rating": 250, "frame": 3200 },
+    { "low": 250, "up": 320, "rating": 320, "frame": 4000 },
+    { "low": 320, "up": 360, "rating": 360, "frame": 5000 },
+    { "low": 360, "up": 400, "rating": 400, "frame": 5000 },
+    { "low": 400, "up": 450, "rating": 450, "frame": 6300 },
+    { "low": 450, "up": 500, "rating": 500, "frame": 6300 },
+    { "low": 500, "up": 630, "rating": 630, "frame": 8000 },
+    { "low": 630, "up": 800, "rating": 800, "frame": null },
+    { "low": 800, "up": 1000, "rating": 1000, "frame": null },
+    { "low": 1000, "up": 1250, "rating": 1250, "frame": null },
+    { "low": 1250, "up": 1600, "rating": 1600, "frame": null }
+  ]
+}
