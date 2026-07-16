@@ -1,4 +1,4 @@
-# LoadCalculationVo
+# LoadCalculation
 
 面板负荷计算值对象，包含手动输入与计算结果的对。
 
