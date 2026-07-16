@@ -4,7 +4,7 @@
 - name: String
 - code: String
 - source_panel_id: String
-- destination_id: String
+- destination_ids: Vec<String>
 - destination_type: CircuitDestinationType
 - cable-connection_type: CableConnectionType
 - sld_circuit_type: SldCircuitType
