@@ -1,5 +1,5 @@
 {
-  "ratingMappings": [
+  "mcbRatingMappings": [
     { "low": 0, "up": 16, "rating": 16, "frame": 200 },
     { "low": 16, "up": 25, "rating": 25, "frame": 320 },
     { "low": 25, "up": 32, "rating": 32, "frame": 400 },
