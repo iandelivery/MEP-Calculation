@@ -12,6 +12,7 @@
 - surge_protector: SurgeProtector
 - slots: Vec<PanelSlot>（回路位列表）
 - max_slot_count: u32（最大回路位数，如 12、24、36）
+- repeat_count: u32（重复次数，给标准层使用）
 
 ## Derived Fields (not stored, computed from Circuit edges)
 
