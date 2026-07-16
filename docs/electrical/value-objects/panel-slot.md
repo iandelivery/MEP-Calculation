@@ -7,10 +7,8 @@
   - A（A 相 / L1）
   - B（B 相 / L2）
   - C（C 相 / L3）
-  - N（零线位，不承载相电流）
-  - PE（接地保护位）
 - circuit_id: Option<String>（接入的 Circuit ID，None = 空位/备用）
-- is_spare: bool（备用位，有断路器但无出线）
+- is_spare: bool
 
 ## Phase Assignment Rules
 
