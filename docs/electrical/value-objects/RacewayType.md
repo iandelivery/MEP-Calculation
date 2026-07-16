@@ -1,5 +1,5 @@
 # RacewayType
 
-- conduit
-- cable_tray
+- Conduit
+- CableTray
 
