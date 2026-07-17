@@ -5,16 +5,16 @@ use crate::electrical::value_objects::{
     LoadCalculation, PanelSlot, PhaseInfo, Rating, SurgeProtector,
 };
 
-/// 配电箱（DAG 内部节点）
+/// Panel (internal node in DAG graph)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Panel {
     /// UUID
     pub id: String,
     pub name: String,
-    /// 配电箱编号（如 1AL、2AP）
+    /// Panel mark (e.g. 1AL, 2AP)
     pub mark: String,
-    /// 配电箱类型（Rust 保留字，序列化为 "type"）
+    /// Panel type
     #[serde(rename = "type")]
     pub panel_type: PanelType,
     pub supply_mode: PanelSupplyMode,
@@ -23,12 +23,12 @@ pub struct Panel {
     pub phase_info: PhaseInfo,
     pub rating: Rating,
     pub surge_protector: SurgeProtector,
-    /// 回路位列表
+    /// Panel slots
     pub slots: Vec<PanelSlot>,
-    /// 最大回路位数（如 12, 24, 36）
+    /// Maximum slot count (e.g. 12, 24, 36)
     pub max_slot_count: u32,
-    /// 重复次数（标准层使用，默认 1）
+    /// Repeat count for typical floors(default: 1)
     pub repeat_count: u32,
-    /// 计算分类 ID（引用 LoadClassification）
+    /// references to LoadClassification entity
     pub calculation_classification_id: String,
 }

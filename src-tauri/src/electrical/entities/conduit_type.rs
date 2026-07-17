@@ -1,12 +1,12 @@
 use serde::{Deserialize, Serialize};
 
-/// 穿管类型（参照主数据实体，用户可 CRUD）
+/// Conduit type (user can CRUD)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConduitType {
     /// UUID
     pub id: String,
     pub name: String,
-    /// 系统预设不可删除（可编辑）
+    /// System-defined, cannot be deleted, not editable
     pub is_system_defined: bool,
 }

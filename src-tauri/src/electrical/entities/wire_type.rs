@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::electrical::enums::WireSizeCalculation;
 
-/// 线缆型号（参照主数据实体，用户可 CRUD）
+/// Wire type (user can CRUD)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WireType {
@@ -10,7 +10,7 @@ pub struct WireType {
     pub id: String,
     pub name: String,
     pub insulation: String,
-    /// 系统预设不可删除（可编辑）
+    /// System-defined, cannot be deleted, not editable
     pub is_system_defined: bool,
     pub wire_size_calculation: WireSizeCalculation,
 }

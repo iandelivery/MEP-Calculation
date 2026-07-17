@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::electrical::enums::LoadGrade;
 
-/// 负荷分类（参照主数据实体，用户可 CRUD）
+/// Load classification (user can CRUD)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoadClassification {
@@ -10,8 +10,8 @@ pub struct LoadClassification {
     pub id: String,
     pub name: String,
     pub load_grade: LoadGrade,
-    /// 系统预设不可删除（可编辑）
+    /// System-defined, cannot be deleted, not editable
     pub is_system_defined: bool,
-    /// 是否可被用户分配给节点
+    /// Whether user can assign this classification to a DAG node
     pub user_assignable: bool,
 }
