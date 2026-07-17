@@ -1,4 +1,4 @@
-# WiringType
+# WireType
 
 - id: String (UUID)
 - name: String
