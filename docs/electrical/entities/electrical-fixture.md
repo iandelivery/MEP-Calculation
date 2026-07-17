@@ -5,6 +5,7 @@
 - category: FixtureType
 - load_classification_id: String
 - load_calc: FixtureLoad
+- calculation_classification_id: String (Id of LoadClassification)
 
 ## Load Nature Constraints by Category
 

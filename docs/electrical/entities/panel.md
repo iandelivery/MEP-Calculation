@@ -10,9 +10,10 @@
 - phase_info: PhaseInfo
 - rating: Rating
 - surge_protector: SurgeProtector
-- slots: Vec<PanelSlot>（回路位列表）
-- max_slot_count: u32（最大回路位数，如 12、24、36）
-- repeat_count: u32（重复次数，给标准层使用）
+- slots: Vec<PanelSlot> (list of circuit slots)
+- max_slot_count: u32 (maximum number of circuit slots, e.g., 12, 24, 36)
+- repeat_count: u32 (repeat count, used for standard floors)
+- calculation_classification_id: String (Id of LoadClassification)
 
 ## Derived Fields (not stored, computed from Circuit edges)
 
@@ -22,9 +23,9 @@
 - upstream_backup_circuit_id ← Circuit where `destination_id = self.id` (backup, Dual only)
 - downstream_circuit_ids ← all Circuits where `source_panel_id = self.id`
 - load_grade ← derived from downstream fixtures' `load_nature` + `supply_mode`
-  - Common（常规）
-  - Fire（消防）
-  - Secure（确保）
+  - Common
+  - Fire
+  - Secure
 
 ## Three-Phase Load Balance (derived from slots)
 
