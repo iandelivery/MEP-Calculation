@@ -11,7 +11,7 @@ pub use breaker_spec::BreakerSpec;
 pub use fixture_load::FixtureLoad;
 pub use load_calculation::LoadCalculation;
 pub use panel_slot::PanelSlot;
-pub use phase_info::PhaseInfo;
+pub use phase_info::{PhaseInfo, ValidationError};
 pub use rating::Rating;
 pub use surge_protector::SurgeProtector;
 pub use wiring_spec::WiringSpec;
