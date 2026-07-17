@@ -16,8 +16,7 @@ pub use wire_type::WireType;
 
 use serde::{Deserialize, Serialize};
 
-/// DAG 节点包装类型，用于拓扑操作。
-/// 使用内部标记序列化 per team-standards §2b。
+/// DAG node wrapper type, for topology operations.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "nodeType", rename_all = "camelCase")]
 pub enum ElectricalNode {
