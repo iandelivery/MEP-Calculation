@@ -1,0 +1,5 @@
+# RacewayType
+
+- Conduit
+- CableTray
+

@@ -3,10 +3,9 @@
 - id: String (UUID)
 - name: String
 - category: FixtureType
-- load_nature: LoadNature
-  - Common（常规）
-  - Fire（消防）
+- load_classification_id: String
 - load_calc: FixtureLoad
+- calculation_classification_id: String (Id of LoadClassification)
 
 ## Load Nature Constraints by Category
 

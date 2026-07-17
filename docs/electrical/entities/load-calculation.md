@@ -1,4 +1,4 @@
-# LoadCalculationVo
+# LoadCalculation
 
 面板负荷计算值对象，包含手动输入与计算结果的对。
 
@@ -8,6 +8,7 @@
 - kx_calculated: f32（计算需要系数）
 - cosphi_calculated: f32（计算功率因数）
 - pe_calculated: f32（计算设备功率 kW）
+- rating_coefficient: RatingCoefficient
 
 ## Derived
 

@@ -6,7 +6,7 @@
   - 220V（单相 220V）
   - 380V（三相 380V）
 - phase: Phase
-  - One（单相）
+  - Single（单相）
   - Three（三相）
 - phase_distribution_mode: PhaseDistributionMode
   - Manual（手动分配）

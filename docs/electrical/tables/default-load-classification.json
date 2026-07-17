@@ -1,0 +1,39 @@
+{
+    "defaultLoadClassification": [
+        {
+            "id": "ab8de3cc-610c-40ba-82f9-d9e46bb83fef",
+            "name": "Power",
+            "loadGrade": "Common",
+            "isSystemDefined": true,
+            "userAssignable": false
+        },
+        {
+            "id": "08b53406-3da1-48c6-a301-93a09417710f",
+            "name": "Power Secured",
+            "loadGrade": "Secured",
+            "isSystemDefined": true,
+            "userAssignable": false
+        },
+        {
+            "id": "74c7d122-ebee-4021-b6f0-eef2de0882ea",
+            "name": "Power Fire",
+            "loadGrade": "Fire",
+            "isSystemDefined": true,
+            "userAssignable": false
+        },
+        {
+            "id": "0cb5bb6d-bd1a-481f-893b-c2afe3545cf8",
+            "name": "Lighting",
+            "loadGrade": "Common",
+            "isSystemDefined": true,
+            "userAssignable": true
+        },
+        {
+            "id": "9521e49f-f2aa-4cea-8d22-1de83b17c6b7",
+            "name": "Socket",
+            "loadGrade": "Common",
+            "isSystemDefined": true,
+            "userAssignable": true
+        }
+    ]
+}
