@@ -75,3 +75,14 @@ fn main() {
     }
 }
 ```
+
+## Global Calculation Setting
+
+### Three phase power percentage in a load
+
+Reduce neutral when exceed threshold.
+
+### Motor Direct Start Threshold
+
+Below: direct 
+Above: delta wye
