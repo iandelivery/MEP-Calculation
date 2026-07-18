@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "0.1.0",
+  "loadClassifications": [
+    {
+      "id": "lc-1",
+      "name": "Lighting",
+      "loadGrade": "common",
+      "isSystemDefined": false,
+      "userAssignable": true
+    }
+  ],
+  "panels": [
+    {
+      "id": "panel-1",
+      "name": "Lighting Panel 1AL",
+      "mark": "1AL",
+      "type": "alLightingPanel",
+      "supplyMode": "single",
+      "isManualOverride": false,
+      "loadCalc": {
+        "kxManual": null,
+        "cosphiManual": null,
+        "peManual": null,
+        "kxCalculated": 0,
+        "cosphiCalculated": 0,
+        "peCalculated": 0,
+        "ratingCoefficient": "common"
+      },
+      "phaseInfo": {
+        "voltage": "v380",
+        "phase": "three",
+        "phaseDistributionMode": "auto"
+      },
+      "rating": {
+        "ratingCurrent": 100,
+        "frameCurrent": 125,
+        "coefficientType": "uniform"
+      },
+      "surgeProtector": {
+        "isPresent": false,
+        "poleCount": null,
+        "voltageProtectionLevel": null
+      },
+      "slots": [
+        { "index": 1, "isSpare": false }
+      ],
+      "maxSlotCount": 24,
+      "repeatCount": 1,
+      "calculationClassificationId": "lc-1"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "fix-1",
+      "name": "Light 1",
+      "category": "lighting",
+      "loadClassificationId": "lc-1",
+      "loadCalc": { "kx": 0.8, "pe": 5.0, "cosphi": 0.9 },
+      "calculationClassificationId": "lc-1"
+    }
+  ],
+  "circuits": [
+    {
+      "id": "c-1",
+      "name": "Circuit 1W1",
+      "code": "1W1",
+      "sourcePanelId": "panel-1",
+      "destinationIds": ["fix-1"],
+      "destinationType": "fixture",
+      "cableConnectionType": "radiation",
+      "sldCircuitType": "lighting",
+      "loadCalcType": "common",
+      "startSlotIndex": null,
+      "wiringSpec": {
+        "wireTypeId": "wt-1",
+        "racewayType": "conduit",
+        "conduitTypeId": "ct-1",
+        "cableTrayTypeId": null,
+        "installationType1": "ws",
+        "installationType2": null
+      },
+      "breakerSpec": {
+        "circuitSwitchType": "breaker",
+        "hasMeter": false,
+        "hasTransformer": false,
+        "hasContactor": false,
+        "hasThermalRelay": false,
+        "hasFuse": false
+      }
+    }
+  ]
+}
