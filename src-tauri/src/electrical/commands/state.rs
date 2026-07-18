@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use crate::project::Project;
+use crate::electrical::project::Project;
 
 /// In-memory application state.
 ///

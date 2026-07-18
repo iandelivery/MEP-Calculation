@@ -1,5 +1,5 @@
 use crate::electrical::enums::WireSizeCalculation;
-use crate::tables::{self, RatingEntry, WireSizeEntry};
+use crate::electrical::tables::{self, RatingEntry, WireSizeEntry};
 
 /// Select a wire-size entry by calculation mode and MCB rating. Thin wrapper
 /// over [`tables::wire_size_lookup`] returning the first entry whose

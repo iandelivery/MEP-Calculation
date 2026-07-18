@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use crate::electrical::entities::Panel;
 use crate::electrical::enums::CircuitDestinationType;
 use crate::electrical::value_objects::LoadCalculation;
-use crate::project::Project;
+use crate::electrical::project::Project;
 
 /// Running totals for panel load aggregation.
 #[derive(Default)]

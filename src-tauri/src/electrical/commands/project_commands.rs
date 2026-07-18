@@ -1,6 +1,6 @@
 use tauri::State;
 
-use crate::project::{self, Project};
+use crate::electrical::project::{self, Project};
 
 use super::state::AppState;
 

@@ -1,19 +1,14 @@
 pub mod electrical;
-pub mod project;
-pub mod tables;
-
-#[cfg(feature = "tauri")]
-pub mod commands;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 #[cfg(feature = "tauri")]
 pub fn run() {
-    use commands::calc_commands as cc;
-    use commands::project_commands as pc;
+    use electrical::commands::calc_commands as cc;
+    use electrical::commands::project_commands as pc;
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .manage(commands::default_state())
+        .manage(electrical::commands::default_state())
         .invoke_handler(tauri::generate_handler![
             pc::new_project,
             pc::open_project,

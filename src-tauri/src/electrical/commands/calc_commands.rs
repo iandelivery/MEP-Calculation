@@ -3,7 +3,7 @@ use tauri::State;
 use crate::electrical::calc::{self, CalcLoadClassificationVo};
 use crate::electrical::enums::WireSizeCalculation;
 use crate::electrical::value_objects::LoadCalculation;
-use crate::tables::{RatingEntry, WireSizeEntry};
+use crate::electrical::tables::{RatingEntry, WireSizeEntry};
 
 use super::state::AppState;
 

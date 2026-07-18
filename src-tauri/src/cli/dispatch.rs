@@ -4,7 +4,7 @@
 use serde_json::{json, Value};
 
 use mep_calculation_lib::electrical::calc;
-use mep_calculation_lib::project::{self, Project};
+use mep_calculation_lib::electrical::project::{self, Project};
 
 use super::protocol::{
     to_failed, CircuitIdParams, DispatchError, PanelIdParams, PathParams, RatingParams, Request,

@@ -4,7 +4,7 @@ use crate::electrical::entities::{Circuit, ElectricalFixture, Panel};
 use crate::electrical::enums::{
     CircuitDestinationType, FixtureType, LoadCalculationType, LoadGrade,
 };
-use crate::project::Project;
+use crate::electrical::project::Project;
 
 use super::vo::CalcLoadClassificationVo;
 
@@ -94,7 +94,7 @@ fn is_fire_fixture(fixture: &ElectricalFixture, project: &Project) -> bool {
 
 /// Recursively determine whether any fixture in `panel`'s downstream subgraph
 /// is fire-grade. A `visited` set guards against cycles in projects that have
-/// not yet been validated by [`validate_dag`](crate::project::validate_dag).
+/// not yet been validated by [`validate_dag`](crate::electrical::project::validate_dag).
 fn panel_has_fire_downstream(panel: &Panel, project: &Project, visited: &mut HashSet<String>) -> bool {
     if !visited.insert(panel.id.clone()) {
         return false;

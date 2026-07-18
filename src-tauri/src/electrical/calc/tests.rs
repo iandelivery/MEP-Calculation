@@ -10,7 +10,7 @@ use crate::electrical::value_objects::{
     BreakerSpec, FixtureLoad, LoadCalculation, PanelSlot, PhaseInfo, Rating, SurgeProtector,
     WiringSpec,
 };
-use crate::project::Project;
+use crate::electrical::project::Project;
 
 fn lc(id: &str, grade: LoadGrade) -> LoadClassification {
     LoadClassification {

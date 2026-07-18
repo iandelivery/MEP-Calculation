@@ -3,7 +3,7 @@
 
 use mep_calculation_lib::electrical::calc;
 use mep_calculation_lib::electrical::enums::LoadCalculationType;
-use mep_calculation_lib::project;
+use mep_calculation_lib::electrical::project;
 
 const SAMPLE: &str = "tests/fixtures/sample-project.json";
 

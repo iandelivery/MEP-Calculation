@@ -14,7 +14,7 @@ mod protocol;
 
 use std::io::{self, BufRead, Write};
 
-use mep_calculation_lib::project::Project;
+use mep_calculation_lib::electrical::project::Project;
 
 fn main() {
     let stdin = io::stdin();
