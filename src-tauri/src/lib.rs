@@ -1,4 +1,5 @@
 pub mod electrical;
+pub mod tables;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[cfg(feature = "tauri")]
