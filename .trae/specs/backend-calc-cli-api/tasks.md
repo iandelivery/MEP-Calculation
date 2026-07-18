@@ -1,0 +1,51 @@
+# Tasks
+
+- [x] Task 1: Create `tables` module + migrate wire-size json
+  - [x] 1.1 Create `src-tauri/src/tables/mod.rs` with `include_str!` + `LazyLock` for `rating.json` (from `docs/electrical/tables/`) and `wire-size-calculation.json`
+  - [x] 1.2 Define `RatingEntry` + `WireSizeEntry`/`WireSizeCalcMode` structs with `#[serde(rename_all = "camelCase")]`
+  - [x] 1.3 Implement `rating_lookup(current: f64) -> Option<&'static RatingEntry>` using `low < current <= up`
+  - [x] 1.4 Implement `wire_size_lookup(mode, mcb_rating) -> Option<&'static WireSizeEntry>` (first `mcbRating >= value`)
+  - [x] 1.5 Migrate `docs/electrical/tables/wire-size-calculation.json` keys to camelCase (already camelCase values, verify object keys)
+  - [x] 1.6 Update `build.rs` to parse-validate both JSON files at compile time
+- [x] Task 2: Create `project` module (schema + persistence + DAG validation)
+  - [x] 2.1 Define `Project` struct (`schemaVersion`, `loadClassifications`, `panels`, `fixtures`, `circuits`) with camelCase serde
+  - [x] 2.2 Implement `ProjectStore::new()` returning empty project (schemaVersion `0.1.0`)
+  - [x] 2.3 Implement `open(path)` — read, parse, validate `schemaVersion`, cycle-detect, return `Result`
+  - [x] 2.4 Implement `save(path)` and `save_as(path)` — serialize pretty JSON
+  - [x] 2.5 Implement `close()` — drop in-memory state
+  - [x] 2.6 Implement DAG cycle detection (topological sort over Panel-to-Panel circuit edges)
+- [x] Task 3: Create `calc` module (engine)
+  - [x] 3.1 Define `CalcLoadClassificationVo { calcType: LoadCalculationType }`
+  - [x] 3.2 Implement `resolve_calc_load_class(circuit, project)` per scratch logic (fixture: largest pe; PDB: fire-if-any-else-common)
+  - [x] 3.3 Implement `calc_panel(panel_id, project) -> LoadCalculation` aggregating downstream circuits (respect `is_manual_override`)
+  - [x] 3.4 Implement `select_wire_size(circuit)` delegating to `tables`
+  - [x] 3.5 Implement `select_rating(current)` delegating to `tables`
+- [x] Task 4: Create `cli` binary (ndjson protocol)
+  - [x] 4.1 Add `[[bin]] name="mep-cli" path="src/cli/main.rs"` to `Cargo.toml`
+  - [x] 4.2 Implement stdin line-reader + stdout ndjson response writer
+  - [x] 4.3 Implement request/response envelope `{id, method, params}` / `{id, result|error}`
+  - [x] 4.4 Wire methods: `project.new/open/save/saveAs/close/get`, `calc.loadClassification/panel`, `select.wireSize/rating`
+  - [x] 4.5 Handle `methodNotFound` and malformed-JSON errors
+- [x] Task 5: Create `commands` module + wire Tauri API
+  - [x] 5.1 Create `src-tauri/src/commands/mod.rs` behind `#[cfg(feature = "tauri")]`
+  - [x] 5.2 Implement commands: `new_project`, `open_project`, `save_project`, `save_project_as`, `close_project`, `get_project`, `calc_load_classification`, `calc_panel`, `select_wire_size`, `select_rating`
+  - [x] 5.3 Manage an in-memory `Project` state (e.g. `Mutex<Option<Project>>` in Tauri `State`)
+  - [x] 5.4 Register all commands in `lib.rs` `invoke_handler`
+- [x] Task 6: Feature-gate tauri + finalize lib.rs
+  - [x] 6.1 In `Cargo.toml`: make `tauri` + `tauri-plugin-opener` optional under `tauri` feature (default), gate `tauri-build` similarly
+  - [x] 6.2 In `lib.rs`: gate `commands` module + `run()` behind `#[cfg(feature = "tauri")]`; expose `tables`/`project`/`calc` unconditionally
+  - [x] 6.3 In `build.rs`: gate `tauri_build::build()` behind `#[cfg(feature = "tauri")]`, always run table validation
+- [x] Task 7: Tests + sample project file
+  - [x] 7.1 Unit tests for `rating_lookup` and `wire_size_lookup`
+  - [x] 7.2 Unit test for DAG cycle detection (cyclic + acyclic)
+  - [x] 7.3 Unit test for `resolve_calc_load_class` (fixture-largest + PDB-fire/common)
+  - [x] 7.4 Integration test: CLI ndjson round-trip (open + calc.panel)
+  - [x] 7.5 Add a sample `tests/fixtures/sample-project.json`
+
+# Task Dependencies
+- Task 3 depends on Task 1 (tables) and Task 2 (project schema)
+- Task 4 depends on Task 2 and Task 3
+- Task 5 depends on Task 2 and Task 3
+- Task 6 is independent (do early to unblock feature-gated builds)
+- Task 7 depends on Tasks 1–4
+- Tasks 1, 2, 6 can start in parallel
