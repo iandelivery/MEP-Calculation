@@ -1,6 +1,6 @@
 use tauri::State;
 
-use crate::electrical::calc::{self, CalcLoadClassificationVo};
+use crate::electrical::calc;
 use crate::electrical::enums::WireSizeCalculation;
 use crate::electrical::value_objects::LoadCalculation;
 use crate::electrical::tables::{RatingEntry, WireSizeEntry};
@@ -16,7 +16,7 @@ use super::state::AppState;
 pub fn calc_load_classification(
     state: State<'_, AppState>,
     circuit_id: String,
-) -> Result<Option<CalcLoadClassificationVo>, String> {
+) -> Result<Option<String>, String> {
     let guard = state.project.lock().unwrap();
     let proj = guard
         .as_ref()

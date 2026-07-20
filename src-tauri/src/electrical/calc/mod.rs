@@ -11,12 +11,10 @@
 pub mod panel;
 pub mod resolve;
 pub mod select;
-pub mod vo;
 
 pub use panel::calc_panel;
 pub use resolve::resolve_calc_load_class;
 pub use select::{select_rating, select_wire_size};
-pub use vo::CalcLoadClassificationVo;
 
 #[cfg(test)]
 mod tests;
