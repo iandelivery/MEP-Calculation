@@ -29,6 +29,4 @@ pub struct Panel {
     pub max_slot_count: u32,
     /// Repeat count for typical floors(default: 1)
     pub repeat_count: u32,
-    /// references to LoadClassification entity
-    pub calculation_classification_id: String,
 }

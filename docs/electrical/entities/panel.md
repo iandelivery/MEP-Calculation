@@ -13,7 +13,6 @@
 - slots: Vec<PanelSlot> (list of circuit slots)
 - max_slot_count: u32 (maximum number of circuit slots, e.g., 12, 24, 36)
 - repeat_count: u32 (repeat count, used for standard floors)
-- calculation_classification_id: String (Id of LoadClassification)
 
 ## Derived Fields (not stored, computed from Circuit edges)
 
@@ -22,6 +21,7 @@
 - upstream_circuit_id ← Circuit where `destination_id = self.id` (primary)
 - upstream_backup_circuit_id ← Circuit where `destination_id = self.id` (backup, Dual only)
 - downstream_circuit_ids ← all Circuits where `source_panel_id = self.id`
+- calculation_classification_id ← aggregated from all downstream fixtures' `load_classification_id`; fire-grade takes priority (see `resolve_calc_load_class`)
 - load_grade ← derived from downstream fixtures' `load_nature` + `supply_mode`
   - Common
   - Fire

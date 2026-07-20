@@ -33,11 +33,10 @@ fn fixture(id: &str, category: FixtureType, pe: f64, lc_id: &str) -> ElectricalF
             pe,
             cosphi: 0.9,
         },
-        calculation_classification_id: lc_id.to_string(),
     }
 }
 
-fn panel(id: &str, calc_id: &str) -> Panel {
+fn panel(id: &str) -> Panel {
     Panel {
         id: id.to_string(),
         name: id.to_string(),
@@ -75,7 +74,6 @@ fn panel(id: &str, calc_id: &str) -> Panel {
         }],
         max_slot_count: 24,
         repeat_count: 1,
-        calculation_classification_id: calc_id.to_string(),
     }
 }
 
@@ -122,7 +120,7 @@ fn fixture_circuit_picks_largest_pe_classification() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-common", LoadGrade::Common)],
-        panels: vec![panel("A", "lc-1")],
+        panels: vec![panel("A")],
         fixtures: vec![
             fixture("f1", FixtureType::Lighting, 5.0, "lc-a"),
             fixture("f2", FixtureType::Motor, 10.0, "lc-b"),
@@ -130,7 +128,7 @@ fn fixture_circuit_picks_largest_pe_classification() {
         circuits: vec![fixture_circuit("c1", "A", &["f1", "f2"])],
     };
     let circuit = &proj.circuits[0];
-    // f2 has the larger pe, so its classification id is returned.
+    // f2 has the larger pe, so its load_classification_id is returned.
     let result = resolve_calc_load_class(circuit, &proj).expect("should resolve");
     assert_eq!(result, "lc-b");
 }
@@ -140,7 +138,7 @@ fn fixture_circuit_returns_fixture_classification_id() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-fire", LoadGrade::Fire)],
-        panels: vec![panel("A", "lc-1")],
+        panels: vec![panel("A")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-fire")],
         circuits: vec![fixture_circuit("c1", "A", &["f1"])],
     };
@@ -149,12 +147,12 @@ fn fixture_circuit_returns_fixture_classification_id() {
 }
 
 #[test]
-fn pdb_circuit_prefers_fire_grade_destination() {
-    // A -> PDB(B); B carries a fire-grade classification id.
+fn pdb_circuit_prefers_fire_grade_downstream() {
+    // A -> PDB(B); B feeds a fire-grade fixture.
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-fire", LoadGrade::Fire)],
-        panels: vec![panel("A", "lc-1"), panel("B", "lc-fire")],
+        panels: vec![panel("A"), panel("B")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-fire")],
         circuits: vec![
             pdb_circuit("c1", "A", &["B"]),
@@ -166,11 +164,11 @@ fn pdb_circuit_prefers_fire_grade_destination() {
 }
 
 #[test]
-fn pdb_circuit_returns_common_when_no_fire() {
+fn pdb_circuit_returns_common_when_no_fire_downstream() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-common", LoadGrade::Common)],
-        panels: vec![panel("A", "lc-1"), panel("B", "lc-common")],
+        panels: vec![panel("A"), panel("B")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-common")],
         circuits: vec![
             pdb_circuit("c1", "A", &["B"]),
@@ -186,7 +184,7 @@ fn calc_panel_aggregates_downstream_fixtures() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-common", LoadGrade::Common)],
-        panels: vec![panel("A", "lc-1")],
+        panels: vec![panel("A")],
         fixtures: vec![
             fixture("f1", FixtureType::Lighting, 5.0, "lc-common"),
             fixture("f2", FixtureType::Lighting, 10.0, "lc-common"),

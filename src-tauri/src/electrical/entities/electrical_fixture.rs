@@ -14,6 +14,4 @@ pub struct ElectricalFixture {
     /// references to LoadClassification entity
     pub load_classification_id: String,
     pub load_calc: FixtureLoad,
-    /// references to LoadClassification entity
-    pub calculation_classification_id: String,
 }

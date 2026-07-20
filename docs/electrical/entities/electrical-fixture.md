@@ -5,7 +5,10 @@
 - category: FixtureType
 - load_classification_id: String
 - load_calc: FixtureLoad
-- calculation_classification_id: String (Id of LoadClassification)
+
+## Derived Fields (not stored)
+
+- calculation_classification_id ← equals `load_classification_id` (fixture is a leaf node; its calculation classification is its own load classification)
 
 ## Load Nature Constraints by Category
 

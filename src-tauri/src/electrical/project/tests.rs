@@ -56,7 +56,6 @@ fn panel(id: &str) -> Panel {
         }],
         max_slot_count: 24,
         repeat_count: 1,
-        calculation_classification_id: "lc-1".to_string(),
     }
 }
 
