@@ -39,6 +39,10 @@ fn fixture(id: &str, category: FixtureType, pe: f64, lc_id: &str) -> ElectricalF
 }
 
 fn panel(id: &str) -> Panel {
+    panel_with_calc(id, "")
+}
+
+fn panel_with_calc(id: &str, calc_id: &str) -> Panel {
     Panel {
         id: id.to_string(),
         name: id.to_string(),
@@ -77,7 +81,7 @@ fn panel(id: &str) -> Panel {
         max_slot_count: 24,
         repeat_count: 1,
         load_classification_ids: vec![],
-        calculation_classification_id: String::new(),
+        calculation_classification_id: calc_id.to_string(),
     }
 }
 
@@ -152,11 +156,11 @@ fn fixture_circuit_returns_fixture_classification_id() {
 
 #[test]
 fn pdb_circuit_prefers_fire_grade_downstream() {
-    // A -> PDB(B); B feeds a fire-grade fixture.
+    // A -> PDB(B); B's derived calculation_classification_id is "lc-fire".
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-fire", LoadGrade::Fire)],
-        panels: vec![panel("A"), panel("B")],
+        panels: vec![panel("A"), panel_with_calc("B", "lc-fire")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-fire")],
         circuits: vec![
             pdb_circuit("c1", "A", &["B"]),
@@ -172,7 +176,7 @@ fn pdb_circuit_returns_common_when_no_fire_downstream() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-common", LoadGrade::Common)],
-        panels: vec![panel("A"), panel("B")],
+        panels: vec![panel("A"), panel_with_calc("B", "lc-common")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-common")],
         circuits: vec![
             pdb_circuit("c1", "A", &["B"]),
