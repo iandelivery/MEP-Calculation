@@ -128,6 +128,7 @@ fn fixture_circuit_picks_largest_pe_classification() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-common", LoadGrade::Common)],
+        transformers: vec![],
         panels: vec![panel("A")],
         fixtures: vec![
             fixture("f1", FixtureType::Lighting, 5.0, "lc-a"),
@@ -146,6 +147,7 @@ fn fixture_circuit_returns_fixture_classification_id() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-fire", LoadGrade::Fire)],
+        transformers: vec![],
         panels: vec![panel("A")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-fire")],
         circuits: vec![fixture_circuit("c1", "A", &["f1"])],
@@ -160,6 +162,7 @@ fn pdb_circuit_prefers_fire_grade_downstream() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-fire", LoadGrade::Fire)],
+        transformers: vec![],
         panels: vec![panel("A"), panel_with_calc("B", "lc-fire")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-fire")],
         circuits: vec![
@@ -176,6 +179,7 @@ fn pdb_circuit_returns_common_when_no_fire_downstream() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-common", LoadGrade::Common)],
+        transformers: vec![],
         panels: vec![panel("A"), panel_with_calc("B", "lc-common")],
         fixtures: vec![fixture("f1", FixtureType::Lighting, 3.0, "lc-common")],
         circuits: vec![
@@ -192,6 +196,7 @@ fn calc_panel_aggregates_downstream_fixtures() {
     let proj = Project {
         schema_version: "0.1.0".to_string(),
         load_classifications: vec![lc("lc-common", LoadGrade::Common)],
+        transformers: vec![],
         panels: vec![panel("A")],
         fixtures: vec![
             fixture("f1", FixtureType::Lighting, 5.0, "lc-common"),

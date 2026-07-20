@@ -16,8 +16,10 @@ pub struct ElectricalFixture {
     /// references to LoadClassification entity
     pub load_classification_id: String,
     pub load_calc: FixtureLoad,
-    /// Derived: the fixture's own load_classification_id as a single-element vec.
-    #[serde(skip)]
+    /// Persisted: user-edited classification ids for this fixture.
+    /// While a fixture typically has a single classification (its
+    /// `load_classification_id`), this vec allows multi-class fixtures
+    /// and serves as the source of truth for downstream aggregation.
     pub load_classification_ids: Vec<String>,
     /// Derived: equals load_classification_id.
     #[serde(skip)]

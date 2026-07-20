@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::electrical::entities::{Circuit, ElectricalFixture, LoadClassification, Panel};
+use crate::electrical::entities::{
+    Circuit, ElectricalFixture, LoadClassification, Panel, Transformer,
+};
 
 /// Schema version currently supported by this build.
 pub const SUPPORTED_SCHEMA_VERSION: &str = "0.1.0";
@@ -11,6 +13,7 @@ pub const SUPPORTED_SCHEMA_VERSION: &str = "0.1.0";
 pub struct Project {
     pub schema_version: String,
     pub load_classifications: Vec<LoadClassification>,
+    pub transformers: Vec<Transformer>,
     pub panels: Vec<Panel>,
     pub fixtures: Vec<ElectricalFixture>,
     pub circuits: Vec<Circuit>,
@@ -22,6 +25,7 @@ impl Project {
         Self {
             schema_version: SUPPORTED_SCHEMA_VERSION.to_string(),
             load_classifications: Vec::new(),
+            transformers: Vec::new(),
             panels: Vec::new(),
             fixtures: Vec::new(),
             circuits: Vec::new(),
