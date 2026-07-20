@@ -56,6 +56,8 @@ fn panel(id: &str) -> Panel {
         }],
         max_slot_count: 24,
         repeat_count: 1,
+        load_classification_ids: vec![],
+        calculation_classification_id: String::new(),
     }
 }
 

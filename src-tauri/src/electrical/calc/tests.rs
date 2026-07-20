@@ -33,6 +33,8 @@ fn fixture(id: &str, category: FixtureType, pe: f64, lc_id: &str) -> ElectricalF
             pe,
             cosphi: 0.9,
         },
+        load_classification_ids: vec![lc_id.to_string()],
+        calculation_classification_id: lc_id.to_string(),
     }
 }
 
@@ -74,6 +76,8 @@ fn panel(id: &str) -> Panel {
         }],
         max_slot_count: 24,
         repeat_count: 1,
+        load_classification_ids: vec![],
+        calculation_classification_id: String::new(),
     }
 }
 

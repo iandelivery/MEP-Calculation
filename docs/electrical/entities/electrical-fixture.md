@@ -8,7 +8,10 @@
 
 ## Derived Fields (not stored)
 
-- calculation_classification_id ← equals `load_classification_id` (fixture is a leaf node; its calculation classification is its own load classification)
+- load_classification_ids ← `[load_classification_id]` (single-element vec; fixture is a leaf node)
+- calculation_classification_id ← equals `load_classification_id`
+
+> Both fields are `#[serde(skip)]` — retained in memory but never serialized.
 
 ## Load Nature Constraints by Category
 

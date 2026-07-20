@@ -21,11 +21,14 @@
 - upstream_circuit_id ← Circuit where `destination_id = self.id` (primary)
 - upstream_backup_circuit_id ← Circuit where `destination_id = self.id` (backup, Dual only)
 - downstream_circuit_ids ← all Circuits where `source_panel_id = self.id`
-- calculation_classification_id ← aggregated from all downstream fixtures' `load_classification_id`; fire-grade takes priority (see `resolve_calc_load_class`)
+- load_classification_ids ← aggregated from all downstream fixtures' `load_classification_id` (deduplicated)
+- calculation_classification_id ← derived from `load_classification_ids`; fire-grade takes priority (see `resolve_calc_load_class`)
 - load_grade ← derived from downstream fixtures' `load_nature` + `supply_mode`
   - Common
   - Fire
   - Secure
+
+> `load_classification_ids` and `calculation_classification_id` are `#[serde(skip)]` — retained in memory but never serialized.
 
 ## Three-Phase Load Balance (derived from slots)
 

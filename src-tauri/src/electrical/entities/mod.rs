@@ -14,12 +14,23 @@ pub use load_classification::LoadClassification;
 pub use panel::Panel;
 pub use wire_type::WireType;
 
-use serde::{Deserialize, Serialize};
+/// Common interface for all nodes in the electrical DAG.
+///
+/// Both [`Panel`] and [`ElectricalFixture`] implement this trait, allowing
+/// topology algorithms to treat them uniformly. The `load_classification_ids`
+/// and `calculation_classification_id` values are derived at runtime from the
+/// DAG topology and are not persisted (the entity fields use `#[serde(skip)]`).
+pub trait ElectricalNode {
+    /// The node's unique identifier (UUID).
+    fn id(&self) -> &str;
 
-/// DAG node wrapper type, for topology operations.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "nodeType", rename_all = "camelCase")]
-pub enum ElectricalNode {
-    Panel(Panel),
-    Fixture(ElectricalFixture),
+    /// All load classification IDs associated with this node.
+    /// - Fixture: its own `load_classification_id`
+    /// - Panel: aggregated from all downstream fixtures (deduplicated)
+    fn load_classification_ids(&self) -> &[String];
+
+    /// The derived calculation classification ID.
+    /// - Fixture: equals its `load_classification_id`
+    /// - Panel: derived from `load_classification_ids`, fire-grade takes priority
+    fn calculation_classification_id(&self) -> &str;
 }
