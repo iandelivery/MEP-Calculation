@@ -4,14 +4,23 @@
 - name: String
 - category: FixtureType
 - load_classification_id: String
+- load_classification_ids: Vec<String> (persisted: user-edited classification IDs for this fixture)
 - load_calc: FixtureLoad
 
 ## Derived Fields (not stored)
 
-- load_classification_ids ← `[load_classification_id]` (single-element vec; fixture is a leaf node)
 - calculation_classification_id ← equals `load_classification_id`
 
-> Both fields are `#[serde(skip)]` — retained in memory but never serialized.
+> `calculation_classification_id` is `#[serde(skip)]` — retained in memory but never serialized.
+
+## ElectricalNode Trait
+
+ElectricalFixture implements the `ElectricalNode` trait, providing:
+- `id() -> &str`
+- `load_classification_ids() -> &[String]`
+- `calculation_classification_id() -> &str`
+
+This trait unifies Transformer (root), Panel (internal), and ElectricalFixture (leaf) for topology algorithms.
 
 ## Load Nature Constraints by Category
 

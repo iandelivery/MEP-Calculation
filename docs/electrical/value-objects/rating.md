@@ -2,8 +2,8 @@
 
 额定电流与壳架等级值对象。
 
-- rating_current: f32（额定电流 A，取自额定电流表）
-- frame_current: f32（壳架电流 A）
+- rating_current: f64（额定电流 A，取自额定电流表）
+- frame_current: f64（壳架电流 A）
 - coefficient_type: RatingCoefficientType
 
 ## Rating Selection Rule

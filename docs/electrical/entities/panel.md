@@ -30,6 +30,15 @@
 
 > `load_classification_ids` and `calculation_classification_id` are `#[serde(skip)]` — retained in memory but never serialized.
 
+## ElectricalNode Trait
+
+Panel implements the `ElectricalNode` trait, providing:
+- `id() -> &str`
+- `load_classification_ids() -> &[String]`
+- `calculation_classification_id() -> &str`
+
+This trait unifies Transformer (root), Panel (internal), and ElectricalFixture (leaf) for topology algorithms.
+
 ## Three-Phase Load Balance (derived from slots)
 
 - load_a ← Σ Circuit.sj WHERE slot.phase = A
