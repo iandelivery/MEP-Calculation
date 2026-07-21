@@ -27,6 +27,13 @@
             "loadGrade": "Common",
             "isSystemDefined": true,
             "userAssignable": true
+        },
+        {
+            "id": "86ea383b-d94e-4035-bba2-be2c34780537",
+            "name": "Elevator",
+            "loadGrade": "Secure",
+            "isSystemDefined": true,
+            "userAssignable": true
         }
     ]
 }
