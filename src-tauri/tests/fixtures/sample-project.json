@@ -9,6 +9,7 @@
       "userAssignable": true
     }
   ],
+  "transformers": [],
   "panels": [
     {
       "id": "panel-1",
@@ -45,8 +46,7 @@
         { "index": 1, "isSpare": false }
       ],
       "maxSlotCount": 24,
-      "repeatCount": 1,
-      "calculationClassificationId": "lc-1"
+      "repeatCount": 1
     }
   ],
   "fixtures": [
@@ -55,8 +55,8 @@
       "name": "Light 1",
       "category": "lighting",
       "loadClassificationId": "lc-1",
-      "loadCalc": { "kx": 0.8, "pe": 5.0, "cosphi": 0.9 },
-      "calculationClassificationId": "lc-1"
+      "loadClassificationIds": ["lc-1"],
+      "loadCalc": { "kx": 0.8, "pe": 5.0, "cosphi": 0.9 }
     }
   ],
   "circuits": [

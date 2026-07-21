@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::electrical::enums::WireSizeCalculation;
 
 const WIRE_SIZE_CALC_JSON: &str =
-    include_str!("../../../../docs/electrical/tables/wire-size-calculation.json");
+    include_str!("wire-size-calculation.json");
 
 /// One row of the wire-size selection table for a given calculation mode.
 #[derive(Debug, Clone, Serialize, Deserialize)]

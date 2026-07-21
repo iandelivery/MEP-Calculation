@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
-const RATING_JSON: &str = include_str!("../../../../docs/electrical/tables/mcb-rating-mapping.json");
+const RATING_JSON: &str = include_str!("mcb-rating-mapping.json");
 
 /// Wrapper for the mcb-rating-mapping.json document:
 /// `{ "mcbRatingMappings": [ ...entries... ] }`.

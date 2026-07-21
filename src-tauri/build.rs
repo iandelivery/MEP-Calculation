@@ -6,10 +6,10 @@ fn main() {
 
     #[cfg(feature = "tauri")]
     tauri_build::build();
-    validate_table("mcb-rating-mapping", "../docs/electrical/tables/mcb-rating-mapping.json");
+    validate_table("mcb-rating-mapping", "src/electrical/tables/mcb-rating-mapping.json");
     validate_table(
         "wire-size-calculation",
-        "../docs/electrical/tables/wire-size-calculation.json",
+        "src/electrical/tables/wire-size-calculation.json",
     );
 }
 
