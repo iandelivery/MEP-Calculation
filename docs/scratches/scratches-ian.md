@@ -86,3 +86,8 @@ Reduce neutral when exceed threshold.
 
 Below: direct 
 Above: delta wye
+
+## Utility Feature
+
+- 按照阈值设置delta wye或者direct start的load classification
+- 根据关系表自动设置电路的参数
