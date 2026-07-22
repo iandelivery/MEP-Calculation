@@ -5,6 +5,7 @@ pub mod electrical;
 pub fn run() {
     use electrical::commands::calc_commands as cc;
     use electrical::commands::project_commands as pc;
+    use electrical::commands::tree_commands as tc;
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -20,6 +21,13 @@ pub fn run() {
             cc::calc_panel,
             cc::select_wire_size,
             cc::select_rating,
+            tc::get_tree,
+            tc::create_node,
+            tc::get_node,
+            tc::update_node,
+            tc::delete_node,
+            tc::move_node,
+            tc::reorder_children,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

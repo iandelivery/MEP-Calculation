@@ -2,11 +2,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::electrical::entities::{ElectricalFixture, Panel, Transformer};
 use crate::electrical::enums::{
-    FixtureType, LoadCalculationType, PanelSupplyMode, PanelType,
+    FixtureType, PanelSupplyMode, PanelType,
 };
 use crate::electrical::value_objects::{
-    BreakerSpec, FixtureLoad, LoadCalculation, PanelSlot, PhaseInfo, Rating, SurgeProtector,
-    WiringSpec,
+    FixtureLoad, LoadCalculation, PanelSlot, PhaseInfo, Rating, SurgeProtector,
 };
 
 /// Discriminator for the three node types in the electrical DAG.
@@ -99,22 +98,4 @@ pub enum NodeData {
         #[serde(flatten)]
         data: ElectricalFixture,
     },
-}
-
-/// Default [`Circuit`](crate::electrical::entities::Circuit) fields used when
-/// `create_node` auto-creates an edge.
-#[allow(dead_code)]
-pub(crate) struct DefaultCircuitFields;
-
-#[allow(dead_code)]
-impl DefaultCircuitFields {
-    pub(crate) fn load_calc_type() -> LoadCalculationType {
-        LoadCalculationType::Common
-    }
-    pub(crate) fn breaker_spec() -> BreakerSpec {
-        BreakerSpec::default()
-    }
-    pub(crate) fn wiring_spec() -> WiringSpec {
-        WiringSpec::default()
-    }
 }
