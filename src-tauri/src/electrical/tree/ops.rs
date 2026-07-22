@@ -3,20 +3,23 @@ use std::collections::{HashSet, VecDeque};
 use uuid::Uuid;
 
 use crate::electrical::entities::{
-    Circuit, ElectricalFixture, Panel, Transformer,
+    CableTrayType, Circuit, ConduitType, ElectricalFixture, LoadClassification, Panel,
+    Transformer, WireType,
 };
 use crate::electrical::enums::{
-    CableConnectionType, CircuitDestinationType, FixtureType,
-    LoadCalculationType, PanelSupplyMode, PanelType, SldCircuitType,
+    CableConnectionType, CircuitDestinationType, FixtureType, LoadCalculationType,
+    LoadGrade, PanelSupplyMode, PanelType, SldCircuitType,
 };
 use crate::electrical::project::{validate_dag, Project};
 use crate::electrical::value_objects::{
-    BreakerSpec, FixtureLoad, LoadCalculation, PhaseInfo, Rating, SurgeProtector,
-    WiringSpec,
+    BreakerSpec, FixtureLoad, LoadCalculation, PhaseInfo, Rating, SurgeProtector, WiringSpec,
 };
 
 use super::error::TreeError;
-use super::model::{CreateNodeRequest, NodeData, NodeType, PatchNode};
+use super::model::{
+    CreateNodeRequest, CreateRefRequest, NodeData, NodeType, PatchCircuit, PatchNode, PatchRef,
+    RefType, ValidationError,
+};
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -90,6 +93,8 @@ pub fn create_node(project: &mut Project, req: CreateNodeRequest) -> Result<Stri
                 load_calc: LoadCalculation::default(),
                 phase_info: PhaseInfo::default(),
                 rating: Rating::default(),
+                load_classification_ids: Vec::new(),
+                calculation_classification_id: String::new(),
             });
         }
         NodeType::Panel => {
@@ -400,4 +405,461 @@ pub fn reorder_children(
     project.circuits = new_circuits;
 
     Ok(())
+}
+
+// ── Reference Data CRUD ───────────────────────────────────────────────
+
+/// Determine which reference data collection contains `ref_id`.
+pub fn get_ref_type(project: &Project, ref_id: &str) -> Option<RefType> {
+    if project.load_classifications.iter().any(|r| r.id == ref_id) {
+        Some(RefType::LoadClassification)
+    } else if project.wire_types.iter().any(|r| r.id == ref_id) {
+        Some(RefType::WireType)
+    } else if project.conduit_types.iter().any(|r| r.id == ref_id) {
+        Some(RefType::ConduitType)
+    } else if project.cable_tray_types.iter().any(|r| r.id == ref_id) {
+        Some(RefType::CableTrayType)
+    } else {
+        None
+    }
+}
+
+/// Create a new reference data entry. Returns the new ID.
+pub fn create_ref(project: &mut Project, req: CreateRefRequest) -> Result<String, TreeError> {
+    let id = new_id();
+    match req.ref_type {
+        RefType::LoadClassification => {
+            project.load_classifications.push(LoadClassification {
+                id: id.clone(),
+                name: req.name,
+                load_grade: req.load_grade.unwrap_or(LoadGrade::Common),
+                is_system_defined: false,
+                user_assignable: true,
+            });
+        }
+        RefType::WireType => {
+            project.wire_types.push(WireType {
+                id: id.clone(),
+                name: req.name,
+                insulation: req.insulation.unwrap_or_default(),
+                is_system_defined: false,
+                wire_size_calculation: req.wire_size_calculation.unwrap_or_default(),
+            });
+        }
+        RefType::ConduitType => {
+            project.conduit_types.push(ConduitType {
+                id: id.clone(),
+                name: req.name,
+                is_system_defined: false,
+            });
+        }
+        RefType::CableTrayType => {
+            project.cable_tray_types.push(CableTrayType {
+                id: id.clone(),
+                name: req.name,
+                is_system_defined: false,
+            });
+        }
+    }
+    Ok(id)
+}
+
+/// Update a reference data entry. System-defined entries' core fields
+/// cannot be modified.
+pub fn update_ref(
+    project: &mut Project,
+    ref_id: &str,
+    patch: PatchRef,
+) -> Result<(), TreeError> {
+    match patch {
+        PatchRef::LoadClassification { name, load_grade, user_assignable } => {
+            let lc = project.load_classifications
+                .iter_mut()
+                .find(|r| r.id == ref_id)
+                .ok_or_else(|| TreeError::RefNotFound(ref_id.to_string()))?;
+            if lc.is_system_defined {
+                if name.is_some() || load_grade.is_some() {
+                    return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
+                }
+            }
+            if let Some(v) = name { lc.name = v; }
+            if let Some(v) = load_grade { lc.load_grade = v; }
+            if let Some(v) = user_assignable { lc.user_assignable = v; }
+        }
+        PatchRef::WireType { name, insulation, wire_size_calculation } => {
+            let wt = project.wire_types
+                .iter_mut()
+                .find(|r| r.id == ref_id)
+                .ok_or_else(|| TreeError::RefNotFound(ref_id.to_string()))?;
+            if wt.is_system_defined {
+                if name.is_some() || insulation.is_some() || wire_size_calculation.is_some() {
+                    return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
+                }
+            }
+            if let Some(v) = name { wt.name = v; }
+            if let Some(v) = insulation { wt.insulation = v; }
+            if let Some(v) = wire_size_calculation { wt.wire_size_calculation = v; }
+        }
+        PatchRef::ConduitType { name } => {
+            let ct = project.conduit_types
+                .iter_mut()
+                .find(|r| r.id == ref_id)
+                .ok_or_else(|| TreeError::RefNotFound(ref_id.to_string()))?;
+            if ct.is_system_defined && name.is_some() {
+                return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
+            }
+            if let Some(v) = name { ct.name = v; }
+        }
+        PatchRef::CableTrayType { name } => {
+            let ct = project.cable_tray_types
+                .iter_mut()
+                .find(|r| r.id == ref_id)
+                .ok_or_else(|| TreeError::RefNotFound(ref_id.to_string()))?;
+            if ct.is_system_defined && name.is_some() {
+                return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
+            }
+            if let Some(v) = name { ct.name = v; }
+        }
+    }
+    Ok(())
+}
+
+/// Delete a reference data entry. System-defined entries cannot be deleted.
+/// Entries referenced by fixtures/circuits cannot be deleted.
+pub fn delete_ref(project: &mut Project, ref_id: &str) -> Result<(), TreeError> {
+    let ref_type = get_ref_type(project, ref_id)
+        .ok_or_else(|| TreeError::RefNotFound(ref_id.to_string()))?;
+
+    // Check system-defined protection.
+    let is_system = match ref_type {
+        RefType::LoadClassification => {
+            project.load_classifications.iter().find(|r| r.id == ref_id).map(|r| r.is_system_defined).unwrap_or(false)
+        }
+        RefType::WireType => {
+            project.wire_types.iter().find(|r| r.id == ref_id).map(|r| r.is_system_defined).unwrap_or(false)
+        }
+        RefType::ConduitType => {
+            project.conduit_types.iter().find(|r| r.id == ref_id).map(|r| r.is_system_defined).unwrap_or(false)
+        }
+        RefType::CableTrayType => {
+            project.cable_tray_types.iter().find(|r| r.id == ref_id).map(|r| r.is_system_defined).unwrap_or(false)
+        }
+    };
+    if is_system {
+        return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
+    }
+
+    // Check references.
+    let ref_count = count_ref_usage(project, ref_id, ref_type);
+    if ref_count > 0 {
+        return Err(TreeError::RefInUse { ref_count });
+    }
+
+    // Remove.
+    match ref_type {
+        RefType::LoadClassification => {
+            project.load_classifications.retain(|r| r.id != ref_id);
+        }
+        RefType::WireType => {
+            project.wire_types.retain(|r| r.id != ref_id);
+        }
+        RefType::ConduitType => {
+            project.conduit_types.retain(|r| r.id != ref_id);
+        }
+        RefType::CableTrayType => {
+            project.cable_tray_types.retain(|r| r.id != ref_id);
+        }
+    }
+    Ok(())
+}
+
+/// Count how many entities reference `ref_id`.
+fn count_ref_usage(project: &Project, ref_id: &str, ref_type: RefType) -> usize {
+    match ref_type {
+        RefType::LoadClassification => {
+            project.fixtures.iter()
+                .filter(|f| f.load_classification_id == ref_id || f.load_classification_ids.contains(&ref_id.to_string()))
+                .count()
+        }
+        RefType::WireType => {
+            project.circuits.iter()
+                .filter(|c| c.wiring_spec.wire_type_id == ref_id)
+                .count()
+        }
+        RefType::ConduitType => {
+            project.circuits.iter()
+                .filter(|c| c.wiring_spec.conduit_type_id.as_deref() == Some(ref_id))
+                .count()
+        }
+        RefType::CableTrayType => {
+            project.circuits.iter()
+                .filter(|c| c.wiring_spec.cable_tray_type_id.as_deref() == Some(ref_id))
+                .count()
+        }
+    }
+}
+
+// ── Circuit Edit ─────────────────────────────────────────────────────
+
+/// Return a clone of the Circuit identified by `circuit_id`.
+pub fn get_circuit(project: &Project, circuit_id: &str) -> Result<Circuit, TreeError> {
+    project.circuits
+        .iter()
+        .find(|c| c.id == circuit_id)
+        .cloned()
+        .ok_or_else(|| TreeError::CircuitNotFound(circuit_id.to_string()))
+}
+
+/// Return all Circuits whose `source_panel_id` matches `panel_id`.
+pub fn get_circuits_by_panel(project: &Project, panel_id: &str) -> Vec<Circuit> {
+    project.circuits
+        .iter()
+        .filter(|c| c.source_panel_id == panel_id)
+        .cloned()
+        .collect()
+}
+
+/// Apply a [`PatchCircuit`] to the Circuit identified by `circuit_id`.
+pub fn update_circuit(
+    project: &mut Project,
+    circuit_id: &str,
+    patch: PatchCircuit,
+) -> Result<(), TreeError> {
+    let circuit = project.circuits
+        .iter_mut()
+        .find(|c| c.id == circuit_id)
+        .ok_or_else(|| TreeError::CircuitNotFound(circuit_id.to_string()))?;
+    if let Some(v) = patch.name { circuit.name = v; }
+    if let Some(v) = patch.code { circuit.code = v; }
+    if let Some(v) = patch.cable_connection_type { circuit.cable_connection_type = v; }
+    if let Some(v) = patch.sld_circuit_type { circuit.sld_circuit_type = v; }
+    if let Some(v) = patch.load_calc_type { circuit.load_calc_type = v; }
+    if let Some(v) = patch.start_slot_index { circuit.start_slot_index = v; }
+    if let Some(v) = patch.wiring_spec { circuit.wiring_spec = v; }
+    if let Some(v) = patch.breaker_spec { circuit.breaker_spec = v; }
+    Ok(())
+}
+
+// ── Enrich Derived Fields ─────────────────────────────────────────────
+
+/// Populate derived fields on all nodes:
+/// - Fixture: `calculation_classification_id = load_classification_id`
+/// - Panel: `load_classification_ids` aggregated from downstream fixtures;
+///   `calculation_classification_id` derived (fire-grade takes priority)
+/// - Transformer: same as Panel
+///
+/// This must be called before `calc_load_classification` and similar
+/// calculation commands.
+pub fn enrich_derived_fields(project: &mut Project) -> Result<(), TreeError> {
+    // 1. Fill all fixture derived fields.
+    for f in &mut project.fixtures {
+        f.calculation_classification_id = f.load_classification_id.clone();
+    }
+
+    // 2. Build panel ID → index map for in-place updates.
+    let panel_ids: Vec<String> = project.panels.iter().map(|p| p.id.clone()).collect();
+
+    // 3. For each panel, collect downstream fixture classification IDs.
+    for panel_id in &panel_ids {
+        let downstream_fixtures = collect_downstream_fixtures(project, panel_id);
+        let mut ids: Vec<String> = Vec::new();
+        for fixture_id in &downstream_fixtures {
+            if let Some(fixture) = project.fixtures.iter().find(|f| &f.id == fixture_id) {
+                for lc_id in &fixture.load_classification_ids {
+                    if !lc_id.is_empty() && !ids.contains(lc_id) {
+                        ids.push(lc_id.clone());
+                    }
+                }
+                // Also include load_classification_id if not already in list.
+                if !fixture.load_classification_id.is_empty()
+                    && !ids.contains(&fixture.load_classification_id)
+                {
+                    ids.push(fixture.load_classification_id.clone());
+                }
+            }
+        }
+
+        // Derive calculation_classification_id: fire-grade takes priority.
+        let calc_id = derive_calc_classification(project, &ids);
+
+        if let Some(panel) = project.panels.iter_mut().find(|p| &p.id == panel_id) {
+            panel.load_classification_ids = ids;
+            panel.calculation_classification_id = calc_id;
+        }
+    }
+
+    // 4. For each transformer, aggregate from direct child panels.
+    // Collect (transformer_id, ids) pairs first to avoid borrow conflict.
+    let transformer_data: Vec<(String, Vec<String>, String)> = project
+        .transformers
+        .iter()
+        .map(|transformer| {
+            let mut ids: Vec<String> = Vec::new();
+            for circuit in &project.circuits {
+                if circuit.source_panel_id != transformer.id {
+                    continue;
+                }
+                for dest_id in &circuit.destination_ids {
+                    if let Some(panel) = project.panels.iter().find(|p| &p.id == dest_id) {
+                        for lc_id in &panel.load_classification_ids {
+                            if !ids.contains(lc_id) {
+                                ids.push(lc_id.clone());
+                            }
+                        }
+                    }
+                }
+            }
+            let calc_id = derive_calc_classification(project, &ids);
+            (transformer.id.clone(), ids, calc_id)
+        })
+        .collect();
+
+    // Apply collected data.
+    for (tid, ids, calc_id) in transformer_data {
+        if let Some(transformer) = project.transformers.iter_mut().find(|t| t.id == tid) {
+            transformer.load_classification_ids = ids;
+            transformer.calculation_classification_id = calc_id;
+        }
+    }
+
+    Ok(())
+}
+
+/// Collect all downstream fixture IDs from a panel (BFS through the subgraph).
+fn collect_downstream_fixtures(project: &Project, panel_id: &str) -> Vec<String> {
+    let mut result = Vec::new();
+    let mut visited = HashSet::new();
+    let mut queue = VecDeque::new();
+    queue.push_back(panel_id.to_string());
+    while let Some(current) = queue.pop_front() {
+        if !visited.insert(current.clone()) {
+            continue;
+        }
+        for circuit in &project.circuits {
+            if circuit.source_panel_id != current {
+                continue;
+            }
+            match circuit.destination_type {
+                CircuitDestinationType::Fixture => {
+                    for dest_id in &circuit.destination_ids {
+                        if !result.contains(dest_id) {
+                            result.push(dest_id.clone());
+                        }
+                    }
+                }
+                CircuitDestinationType::Pdb => {
+                    for dest_id in &circuit.destination_ids {
+                        if !visited.contains(dest_id) {
+                            queue.push_back(dest_id.clone());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    result
+}
+
+/// Derive the calculation classification ID from a list of classification IDs.
+/// Fire-grade takes priority; otherwise the first ID is used.
+fn derive_calc_classification(project: &Project, ids: &[String]) -> String {
+    for id in ids {
+        let is_fire = project
+            .load_classifications
+            .iter()
+            .find(|lc| &lc.id == id)
+            .map(|lc| lc.load_grade == LoadGrade::Fire)
+            .unwrap_or(false);
+        if is_fire {
+            return id.clone();
+        }
+    }
+    ids.first().cloned().unwrap_or_default()
+}
+
+// ── Validation & Query ────────────────────────────────────────────────
+
+/// Validate the entire project: DAG integrity, PhaseInfo consistency,
+/// and reference integrity.
+///
+/// Returns `Ok(())` if no issues are found, or `Err(Vec<ValidationError>)`
+/// with all issues collected.
+pub fn validate_project(project: &Project) -> Result<(), Vec<ValidationError>> {
+    let mut errors = Vec::new();
+
+    // 1. DAG validation.
+    if let Err(e) = validate_dag(project) {
+        errors.push(ValidationError {
+            code: "CYCLE_DETECTED".to_string(),
+            message: e.to_string(),
+            node_id: None,
+        });
+    }
+
+    // 2. PhaseInfo validation for panels and transformers.
+    for panel in &project.panels {
+        if let Err(phase_errors) = panel.phase_info.validate() {
+            for ve in phase_errors {
+                errors.push(ValidationError {
+                    code: "PHASE_MISMATCH".to_string(),
+                    message: format!("{}: {}", ve.field, ve.message),
+                    node_id: Some(panel.id.clone()),
+                });
+            }
+        }
+    }
+    for transformer in &project.transformers {
+        if let Err(phase_errors) = transformer.phase_info.validate() {
+            for ve in phase_errors {
+                errors.push(ValidationError {
+                    code: "PHASE_MISMATCH".to_string(),
+                    message: format!("{}: {}", ve.field, ve.message),
+                    node_id: Some(transformer.id.clone()),
+                });
+            }
+        }
+    }
+
+    // 3. Reference integrity: circuits reference valid source/destination IDs.
+    let panel_ids: HashSet<&str> = project.panels.iter().map(|p| p.id.as_str()).collect();
+    let transformer_ids: HashSet<&str> = project.transformers.iter().map(|t| t.id.as_str()).collect();
+    let fixture_ids: HashSet<&str> = project.fixtures.iter().map(|f| f.id.as_str()).collect();
+
+    for circuit in &project.circuits {
+        // Source must be a panel or transformer.
+        if !panel_ids.contains(circuit.source_panel_id.as_str())
+            && !transformer_ids.contains(circuit.source_panel_id.as_str())
+        {
+            errors.push(ValidationError {
+                code: "DANGLING_SOURCE_REF".to_string(),
+                message: format!("circuit {} references unknown source {}", circuit.id, circuit.source_panel_id),
+                node_id: Some(circuit.id.clone()),
+            });
+        }
+        // Destinations must exist.
+        for dest_id in &circuit.destination_ids {
+            let exists = match circuit.destination_type {
+                CircuitDestinationType::Pdb => panel_ids.contains(dest_id.as_str()),
+                CircuitDestinationType::Fixture => fixture_ids.contains(dest_id.as_str()),
+            };
+            if !exists {
+                errors.push(ValidationError {
+                    code: "DANGLING_DEST_REF".to_string(),
+                    message: format!("circuit {} references unknown destination {}", circuit.id, dest_id),
+                    node_id: Some(circuit.id.clone()),
+                });
+            }
+        }
+    }
+
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors)
+    }
+}
+
+/// Get all downstream fixture IDs from a panel (public API).
+pub fn get_downstream_fixtures(project: &Project, panel_id: &str) -> Vec<String> {
+    collect_downstream_fixtures(project, panel_id)
 }

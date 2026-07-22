@@ -15,5 +15,12 @@ mod tests;
 
 pub use builder::build_tree;
 pub use error::TreeError;
-pub use model::{CreateNodeRequest, NodeData, NodeType, PatchNode, TreeNode};
-pub use ops::{create_node, delete_node, get_node, move_node, reorder_children, update_node};
+pub use model::{
+    CreateNodeRequest, CreateRefRequest, NodeData, NodeType, PatchCircuit, PatchNode, PatchRef,
+    RefType, TreeNode, ValidationError,
+};
+pub use ops::{
+    create_node, create_ref, delete_node, delete_ref, enrich_derived_fields, get_circuit,
+    get_circuits_by_panel, get_downstream_fixtures, get_node, get_ref_type, move_node,
+    reorder_children, update_circuit, update_node, update_ref, validate_project,
+};

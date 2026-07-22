@@ -15,3 +15,9 @@ pub enum WireSizeCalculation {
     /// 单相回路
     SinglePhase,
 }
+
+impl Default for WireSizeCalculation {
+    fn default() -> Self {
+        Self::ThreePhase
+    }
+}

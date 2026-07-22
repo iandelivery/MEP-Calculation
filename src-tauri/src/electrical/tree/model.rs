@@ -2,10 +2,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::electrical::entities::{ElectricalFixture, Panel, Transformer};
 use crate::electrical::enums::{
-    FixtureType, PanelSupplyMode, PanelType,
+    CableConnectionType, FixtureType, LoadCalculationType, LoadGrade, PanelSupplyMode,
+    PanelType, SldCircuitType, WireSizeCalculation,
 };
 use crate::electrical::value_objects::{
-    FixtureLoad, LoadCalculation, PanelSlot, PhaseInfo, Rating, SurgeProtector,
+    BreakerSpec, FixtureLoad, LoadCalculation, PanelSlot, PhaseInfo, Rating, SurgeProtector,
+    WiringSpec,
 };
 
 /// Discriminator for the three node types in the electrical DAG.
@@ -98,4 +100,77 @@ pub enum NodeData {
         #[serde(flatten)]
         data: ElectricalFixture,
     },
+}
+
+// ── Reference Data DTOs ───────────────────────────────────────────────
+
+/// Discriminator for the four reference data types.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RefType {
+    LoadClassification,
+    WireType,
+    ConduitType,
+    CableTrayType,
+}
+
+/// Request payload for creating a new reference data entry.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateRefRequest {
+    pub ref_type: RefType,
+    pub name: String,
+    pub load_grade: Option<LoadGrade>,
+    pub insulation: Option<String>,
+    pub wire_size_calculation: Option<WireSizeCalculation>,
+}
+
+/// Reference data update patch. Uses internal tag (`refType`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "refType", rename_all = "camelCase")]
+pub enum PatchRef {
+    LoadClassification {
+        name: Option<String>,
+        load_grade: Option<LoadGrade>,
+        user_assignable: Option<bool>,
+    },
+    WireType {
+        name: Option<String>,
+        insulation: Option<String>,
+        wire_size_calculation: Option<WireSizeCalculation>,
+    },
+    ConduitType {
+        name: Option<String>,
+    },
+    CableTrayType {
+        name: Option<String>,
+    },
+}
+
+// ── Circuit Edit DTOs ─────────────────────────────────────────────────
+
+/// Patch for updating Circuit business fields.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PatchCircuit {
+    pub name: Option<String>,
+    pub code: Option<String>,
+    pub cable_connection_type: Option<CableConnectionType>,
+    pub sld_circuit_type: Option<SldCircuitType>,
+    pub load_calc_type: Option<LoadCalculationType>,
+    /// `Some(None)` clears the slot assignment; `None` leaves it unchanged.
+    pub start_slot_index: Option<Option<u32>>,
+    pub wiring_spec: Option<WiringSpec>,
+    pub breaker_spec: Option<BreakerSpec>,
+}
+
+// ── Validation ────────────────────────────────────────────────────────
+
+/// A single validation issue found by `validate_project`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ValidationError {
+    pub code: String,
+    pub message: String,
+    pub node_id: Option<String>,
 }

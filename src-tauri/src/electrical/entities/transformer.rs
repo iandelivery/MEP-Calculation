@@ -19,4 +19,10 @@ pub struct Transformer {
     pub load_calc: LoadCalculation,
     pub phase_info: PhaseInfo,
     pub rating: Rating,
+    /// Derived: all downstream fixtures' load_classification_ids (deduplicated).
+    #[serde(skip)]
+    pub load_classification_ids: Vec<String>,
+    /// Derived: calculation classification id, fire-grade takes priority.
+    #[serde(skip)]
+    pub calculation_classification_id: String,
 }

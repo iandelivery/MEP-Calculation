@@ -21,6 +21,8 @@ fn make_transformer(id: &str) -> Transformer {
         load_calc: LoadCalculation::default(),
         phase_info: PhaseInfo::default(),
         rating: Rating::default(),
+        load_classification_ids: Vec::new(),
+        calculation_classification_id: String::new(),
     }
 }
 
