@@ -21,9 +21,9 @@ pub use model::{
     ProjectSummary, RefListItem, RefType, SlotInfo, TreeNode, ValidationError,
 };
 pub use ops::{
-    assign_slot, clone_subtree, create_node, create_ref, delete_node, delete_ref,
-    enrich_derived_fields, get_circuit, get_circuits_by_panel, get_downstream_fixtures, get_node,
-    get_node_path, get_panel_direct_children, get_panel_slot_overview, get_phase_balance,
+    assign_slot, batch_delete_nodes, clone_subtree, create_node, create_ref, delete_node,
+    delete_ref, enrich_derived_fields, get_circuit, get_circuits_by_panel, get_downstream_fixtures,
+    get_node, get_node_path, get_panel_direct_children, get_panel_slot_overview, get_phase_balance,
     get_project_summary, get_ref_type, get_refs_by_type, move_node, reorder_children, search_nodes,
     unassign_slot, update_circuit, update_node, update_ref, validate_project,
 };
