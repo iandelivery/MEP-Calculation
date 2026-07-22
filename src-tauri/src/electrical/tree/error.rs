@@ -25,4 +25,10 @@ pub enum TreeError {
     RefInUse { ref_count: usize },
     #[error("circuit not found: {0}")]
     CircuitNotFound(String),
+    #[error("slot {slot_index} is already assigned to circuit {existing_circuit_id}")]
+    SlotAlreadyAssigned { slot_index: u32, existing_circuit_id: String },
+    #[error("slot index {index} out of range (max {max})")]
+    SlotIndexOutOfRange { index: u32, max: u32 },
+    #[error("cannot clone a transformer (root node)")]
+    CannotCloneTransformer,
 }
