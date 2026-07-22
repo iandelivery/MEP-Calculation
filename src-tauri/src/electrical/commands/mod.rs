@@ -8,14 +8,20 @@
 //! `circuit_id` is seen as `circuitId` on the JS side.
 
 pub mod calc_commands;
+pub mod circuit_commands;
 pub mod project_commands;
+pub mod query_commands;
+pub mod ref_commands;
 pub mod state;
 pub mod tree_commands;
 
 pub use calc_commands::{calc_load_classification, calc_panel, select_rating, select_wire_size};
+pub use circuit_commands::{get_circuit, get_circuits_by_panel, update_circuit};
 pub use project_commands::{
     close_project, get_project, new_project, open_project, save_project, save_project_as,
 };
+pub use query_commands::{enrich_derived_fields, get_downstream_fixtures, validate_project};
+pub use ref_commands::{create_ref, delete_ref, update_ref};
 pub use state::default_state;
 pub use tree_commands::{
     create_node, delete_node, get_node, get_tree, move_node, reorder_children, update_node,
