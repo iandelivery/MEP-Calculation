@@ -98,6 +98,9 @@ fn empty_project() -> Project {
     Project {
         schema_version: SUPPORTED_SCHEMA_VERSION.to_string(),
         load_classifications: Vec::new(),
+        wire_types: Vec::new(),
+        conduit_types: Vec::new(),
+        cable_tray_types: Vec::new(),
         transformers: Vec::new(),
         panels: Vec::new(),
         fixtures: Vec::new(),
@@ -174,7 +177,7 @@ fn open_returns_io_error_when_file_missing() {
 #[test]
 fn open_rejects_unsupported_schema_version() {
     let path: PathBuf = std::env::temp_dir().join("mep-calc-bad-schema-test.json");
-    let bad = "{ \"schemaVersion\": \"99.99.99\", \"loadClassifications\": [], \"transformers\": [], \"panels\": [], \"fixtures\": [], \"circuits\": [] }";
+    let bad = "{ \"schemaVersion\": \"99.99.99\", \"loadClassifications\": [], \"wireTypes\": [], \"conduitTypes\": [], \"cableTrayTypes\": [], \"transformers\": [], \"panels\": [], \"fixtures\": [], \"circuits\": [] }";
     fs::write(&path, bad).expect("write should succeed");
     match open(&path) {
         Err(ProjectError::UnsupportedSchemaVersion { .. }) => {}
