@@ -16,8 +16,8 @@ mod tests;
 pub use builder::build_tree;
 pub use error::TreeError;
 pub use model::{
-    CreateNodeRequest, CreateRefRequest, NodeData, NodeType, PatchCircuit, PatchNode, PatchRef,
-    RefType, TreeNode, ValidationError,
+    CreateNodeRequest, CreateRefRequest, NodeData, NodeType, PanelDirectChildren, PatchCircuit,
+    PatchNode, PatchRef, ProjectSummary, RefListItem, RefType, TreeNode, ValidationError,
 };
 pub use ops::{
     create_node, create_ref, delete_node, delete_ref, enrich_derived_fields, get_circuit,

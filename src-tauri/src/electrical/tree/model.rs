@@ -174,3 +174,48 @@ pub struct ValidationError {
     pub message: String,
     pub node_id: Option<String>,
 }
+
+// ── Query DTOs ───────────────────────────────────────────────────────
+
+/// Lightweight reference data item for frontend dropdowns.
+///
+/// Carries only the fields needed for selection UIs; type-specific fields
+/// are `Option` and populated based on `ref_type`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RefListItem {
+    pub id: String,
+    pub name: String,
+    pub ref_type: RefType,
+    pub load_grade: Option<LoadGrade>,
+    pub insulation: Option<String>,
+    pub wire_size_calculation: Option<WireSizeCalculation>,
+    pub is_system_defined: bool,
+    pub user_assignable: Option<bool>,
+}
+
+/// Project-level summary used by the status bar / dashboard.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectSummary {
+    pub schema_version: String,
+    pub transformer_count: usize,
+    pub panel_count: usize,
+    pub fixture_count: usize,
+    pub circuit_count: usize,
+    pub load_classification_count: usize,
+    pub wire_type_count: usize,
+    pub conduit_type_count: usize,
+    pub cable_tray_type_count: usize,
+    /// Sum of all fixtures' device power (kW).
+    pub total_pe: f64,
+}
+
+/// Direct children of a panel — used by the panel detail page to load
+/// all immediate sub-panels and fixtures in one call.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelDirectChildren {
+    pub panels: Vec<Panel>,
+    pub fixtures: Vec<ElectricalFixture>,
+}
