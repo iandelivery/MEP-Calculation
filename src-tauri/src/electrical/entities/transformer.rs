@@ -1,0 +1,22 @@
+use serde::{Deserialize, Serialize};
+
+use crate::electrical::value_objects::{LoadCalculation, PhaseInfo, Rating};
+
+/// Transformer (root node in DAG graph)
+///
+/// Represents the high-voltage/low-voltage transformer that serves as the
+/// single root of the electrical DAG. It has no upstream parent — every
+/// other panel/fixture is reachable from a transformer via
+/// [`Circuit`](super::Circuit) edges.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Transformer {
+    /// UUID
+    pub id: String,
+    pub name: String,
+    /// Transformer mark (e.g. T1, T2)
+    pub mark: String,
+    pub load_calc: LoadCalculation,
+    pub phase_info: PhaseInfo,
+    pub rating: Rating,
+}

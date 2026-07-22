@@ -1,0 +1,18 @@
+//! Tauri command handlers exposing the project store and calc engine to the
+//! frontend via `invoke`.
+//!
+//! Every command returns `Result<T, String>` where the `Err` variant carries
+//! the underlying error's `Display` string, so the frontend receives a
+//! human-readable message. Rust argument names use `snake_case` and are
+//! auto-converted to `camelCase` for JS by Tauri's default renaming — so
+//! `circuit_id` is seen as `circuitId` on the JS side.
+
+pub mod calc_commands;
+pub mod project_commands;
+pub mod state;
+
+pub use calc_commands::{calc_load_classification, calc_panel, select_rating, select_wire_size};
+pub use project_commands::{
+    close_project, get_project, new_project, open_project, save_project, save_project_as,
+};
+pub use state::default_state;

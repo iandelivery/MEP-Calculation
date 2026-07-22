@@ -1,0 +1,527 @@
+{
+    "motorDirect": [
+        {
+            "mcbRating": 10,
+            "conductorCrossSection": 2.5,
+            "cableCount": 1,
+            "cableSpec": "4x2.5"
+        },
+        {
+            "mcbRating": 16,
+            "conductorCrossSection": 3.5,
+            "cableCount": 1,
+            "cableSpec": "4x2.5"
+        },
+        {
+            "mcbRating": 25,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "4x4"
+        },
+        {
+            "mcbRating": 32,
+            "conductorCrossSection": 6,
+            "cableCount": 1,
+            "cableSpec": "4x6"
+        },
+        {
+            "mcbRating": 40,
+            "conductorCrossSection": 10,
+            "cableCount": 1,
+            "cableSpec": "4x10"
+        },
+        {
+            "mcbRating": 50,
+            "conductorCrossSection": 10,
+            "cableSpec": "4x10"
+        },
+        {
+            "mcbRating": 63,
+            "conductorCrossSection": 16,
+            "cableCount": 1,
+            "cableSpec": "4x16"
+        },
+        {
+            "mcbRating": 80,
+            "conductorCrossSection": 25,
+            "cableCount": 1,
+            "cableSpec": "3x25+1x16"
+        },
+        {
+            "mcbRating": 100,
+            "conductorCrossSection": 35,
+            "cableCount": 1,
+            "cableSpec": "3x35+1x16"
+        },
+        {
+            "mcbRating": 125,
+            "conductorCrossSection": 50,
+            "cableCount": 1,
+            "cableSpec": "3x50+1x25"
+        },
+        {
+            "mcbRating": 160,
+            "conductorCrossSection": 70,
+            "cableCount": 1,
+            "cableSpec": "3x70+1x35"
+        },
+        {
+            "mcbRating": 200,
+            "conductorCrossSection": 95,
+            "cableCount": 1,
+            "cableSpec": "3x95+1x50"
+        },
+        {
+            "mcbRating": 250,
+            "conductorCrossSection": 120,
+            "cableCount": 1,
+            "cableSpec": "3x120+1x70"
+        },
+        {
+            "mcbRating": 315,
+            "conductorCrossSection": 70,
+            "cableCount": 2,
+            "cableSpec": "2(3x70+1x35)"
+        },
+        {
+            "mcbRating": 400,
+            "conductorCrossSection": 120,
+            "cableCount": 2,
+            "cableSpec": "2(3x120+1x70)"
+        },
+        {
+            "mcbRating": 450,
+            "conductorCrossSection": 120,
+            "cableCount": 2,
+            "cableSpec": "2(3x120+1x70)"
+        }
+    ],
+    "motorWyeDelta": [
+        {
+            "mcbRating": 10,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "7x4"
+        },
+        {
+            "mcbRating": 16,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "7x4"
+        },
+        {
+            "mcbRating": 25,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "7x4"
+        },
+        {
+            "mcbRating": 32,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "7x4"
+        },
+        {
+            "mcbRating": 40,
+            "conductorCrossSection": 6,
+            "cableCount": 1,
+            "cableSpec": "7x6"
+        },
+        {
+            "mcbRating": 50,
+            "conductorCrossSection": 6,
+            "cableCount": 1,
+            "cableSpec": "7x6"
+        },
+        {
+            "mcbRating": 63,
+            "conductorCrossSection": 10,
+            "cableCount": 1,
+            "cableSpec": "7x10"
+        },
+        {
+            "mcbRating": 80,
+            "conductorCrossSection": 16,
+            "cableCount": 1,
+            "cableSpec": "7x16"
+        },
+        {
+            "mcbRating": 100,
+            "conductorCrossSection": 16,
+            "cableCount": 1,
+            "cableSpec": "7x16"
+        },
+        {
+            "mcbRating": 125,
+            "conductorCrossSection": 25,
+            "cableCount": 1,
+            "cableSpec": "7x25"
+        },
+        {
+            "mcbRating": 160,
+            "conductorCrossSection": 50,
+            "cableCount": 1,
+            "cableSpec": "7x50"
+        },
+        {
+            "mcbRating": 200,
+            "conductorCrossSection": 70,
+            "cableCount": 1,
+            "cableSpec": "7x70"
+        },
+        {
+            "mcbRating": 250,
+            "conductorCrossSection": 70,
+            "cableCount": 1,
+            "cableSpec": "7x70"
+        },
+        {
+            "mcbRating": 315,
+            "conductorCrossSection": 95,
+            "cableCount": 1,
+            "cableSpec": "6x95+1x70"
+        },
+        {
+            "mcbRating": 400,
+            "conductorCrossSection": 120,
+            "cableCount": 1,
+            "cableSpec": "7x120"
+        },
+        {
+            "mcbRating": 450,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "250A"
+        },
+        {
+            "mcbRating": 500,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "400A"
+        },
+        {
+            "mcbRating": 630,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "400A"
+        }
+    ],
+    "singlePhase": [
+        {
+            "mcbRating": 10,
+            "conductorCrossSection": 2.5,
+            "cableCount": 3,
+            "cableSpec": "3x2.5"
+        },
+        {
+            "mcbRating": 16,
+            "conductorCrossSection": 2.5,
+            "cableCount": 3,
+            "cableSpec": "3x2.5"
+        },
+        {
+            "mcbRating": 20,
+            "conductorCrossSection": 4,
+            "cableCount": 3,
+            "cableSpec": "3x4"
+        },
+        {
+            "mcbRating": 25,
+            "conductorCrossSection": 6,
+            "cableCount": 3,
+            "cableSpec": "3x6"
+        },
+        {
+            "mcbRating": 32,
+            "conductorCrossSection": 6,
+            "cableCount": 3,
+            "cableSpec": "3x6"
+        },
+        {
+            "mcbRating": 40,
+            "conductorCrossSection": 10,
+            "cableCount": 3,
+            "cableSpec": "3x10"
+        },
+        {
+            "mcbRating": 50,
+            "conductorCrossSection": 16,
+            "cableCount": 3,
+            "cableSpec": "3x16"
+        },
+        {
+            "mcbRating": 63,
+            "conductorCrossSection": 25,
+            "cableCount": 3,
+            "cableSpec": "3x25"
+        }
+    ],
+    "threePhase": [
+        {
+            "mcbRating": 10,
+            "conductorCrossSection": 2.5,
+            "cableCount": 1,
+            "cableSpec": "5x2.5"
+        },
+        {
+            "mcbRating": 16,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "5x4"
+        },
+        {
+            "mcbRating": 25,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "5x4"
+        },
+        {
+            "mcbRating": 32,
+            "conductorCrossSection": 6,
+            "cableCount": 1,
+            "cableSpec": "5x6"
+        },
+        {
+            "mcbRating": 40,
+            "conductorCrossSection": 10,
+            "cableCount": 1,
+            "cableSpec": "5x10"
+        },
+        {
+            "mcbRating": 50,
+            "conductorCrossSection": 10,
+            "cableCount": 1,
+            "cableSpec": "5x10"
+        },
+        {
+            "mcbRating": 63,
+            "conductorCrossSection": 16,
+            "cableCount": 1,
+            "cableSpec": "5x16"
+        },
+        {
+            "mcbRating": 80,
+            "conductorCrossSection": 25,
+            "cableCount": 1,
+            "cableSpec": "4x25+1x16"
+        },
+        {
+            "mcbRating": 100,
+            "conductorCrossSection": 35,
+            "cableCount": 1,
+            "cableSpec": "4x35+1x16"
+        },
+        {
+            "mcbRating": 125,
+            "conductorCrossSection": 50,
+            "cableCount": 1,
+            "cableSpec": "4x50+1x25"
+        },
+        {
+            "mcbRating": 160,
+            "conductorCrossSection": 70,
+            "cableCount": 1,
+            "cableSpec": "4x70+1x35"
+        },
+        {
+            "mcbRating": 200,
+            "conductorCrossSection": 95,
+            "cableCount": 1,
+            "cableSpec": "4x95+1x50"
+        },
+        {
+            "mcbRating": 250,
+            "conductorCrossSection": 120,
+            "cableCount": 1,
+            "cableSpec": "4x120+1x70"
+        },
+        {
+            "mcbRating": 320,
+            "conductorCrossSection": 185,
+            "cableCount": 1,
+            "cableSpec": "4x185+1x95"
+        },
+        {
+            "mcbRating": 400,
+            "conductorCrossSection": 240,
+            "cableCount": 1,
+            "cableSpec": "4x240+1x120"
+        },
+        {
+            "mcbRating": 450,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "500A"
+        },
+        {
+            "mcbRating": 500,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "500A"
+        },
+        {
+            "mcbRating": 630,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "630A"
+        },
+        {
+            "mcbRating": 800,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "800A"
+        },
+        {
+            "mcbRating": 1000,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "1000A"
+        },
+        {
+            "mcbRating": 1250,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "1250A"
+        },
+        {
+            "mcbRating": 1600,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "1600A"
+        }
+    ],
+    "threePhaseReducedNeutral": [
+        {
+            "mcbRating": 10,
+            "conductorCrossSection": 2.5,
+            "cableCount": 1,
+            "cableSpec": "5x2.5"
+        },
+        {
+            "mcbRating": 16,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "5x4"
+        },
+        {
+            "mcbRating": 25,
+            "conductorCrossSection": 4,
+            "cableCount": 1,
+            "cableSpec": "5x4"
+        },
+        {
+            "mcbRating": 32,
+            "conductorCrossSection": 6,
+            "cableCount": 1,
+            "cableSpec": "5x6"
+        },
+        {
+            "mcbRating": 40,
+            "conductorCrossSection": 10,
+            "cableCount": 1,
+            "cableSpec": "5x10"
+        },
+        {
+            "mcbRating": 50,
+            "conductorCrossSection": 10,
+            "cableCount": 1,
+            "cableSpec": "5x10"
+        },
+        {
+            "mcbRating": 63,
+            "conductorCrossSection": 16,
+            "cableCount": 1,
+            "cableSpec": "5x16"
+        },
+        {
+            "mcbRating": 80,
+            "conductorCrossSection": 25,
+            "cableCount": 1,
+            "cableSpec": "3x25+2x16"
+        },
+        {
+            "mcbRating": 100,
+            "conductorCrossSection": 35,
+            "cableCount": 1,
+            "cableSpec": "3x35+2x16"
+        },
+        {
+            "mcbRating": 125,
+            "conductorCrossSection": 50,
+            "cableCount": 1,
+            "cableSpec": "3x50+2x25"
+        },
+        {
+            "mcbRating": 160,
+            "conductorCrossSection": 70,
+            "cableCount": 1,
+            "cableSpec": "3x70+2x35"
+        },
+        {
+            "mcbRating": 200,
+            "conductorCrossSection": 95,
+            "cableCount": 1,
+            "cableSpec": "3x95+2x50"
+        },
+        {
+            "mcbRating": 250,
+            "conductorCrossSection": 120,
+            "cableCount": 1,
+            "cableSpec": "3x120+2x70"
+        },
+        {
+            "mcbRating": 320,
+            "conductorCrossSection": 185,
+            "cableCount": 1,
+            "cableSpec": "3x185+2x95"
+        },
+        {
+            "mcbRating": 400,
+            "conductorCrossSection": 240,
+            "cableCount": 1,
+            "cableSpec": "3x240+2x120"
+        },
+        {
+            "mcbRating": 450,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "500A"
+        },
+        {
+            "mcbRating": 500,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "500A"
+        },
+        {
+            "mcbRating": 630,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "630A"
+        },
+        {
+            "mcbRating": 800,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "800A"
+        },
+        {
+            "mcbRating": 1000,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "1000A"
+        },
+        {
+            "mcbRating": 1250,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "1250A"
+        },
+        {
+            "mcbRating": 1600,
+            "conductorCrossSection": null,
+            "cableCount": null,
+            "cableSpec": "1600A"
+        }
+    ]
+}

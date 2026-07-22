@@ -22,6 +22,7 @@ impl PhaseInfo {
     /// 校验 voltage 与 phase 的一致性：
     /// - V220 必须对应 Single
     /// - V380 必须对应 Three
+    ///
     /// 依据 GB 50054
     pub fn validate(&self) -> Result<(), Vec<ValidationError>> {
         let mut errors = vec![];
