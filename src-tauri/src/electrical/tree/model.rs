@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::electrical::entities::{ElectricalFixture, Panel, Transformer};
 use crate::electrical::enums::{
     CableConnectionType, FixtureType, LoadCalculationType, LoadGrade, PanelSupplyMode,
-    PanelType, SldCircuitType, WireSizeCalculation,
+    PanelType, Phase, SldCircuitType, WireSizeCalculation,
 };
 use crate::electrical::value_objects::{
     BreakerSpec, FixtureLoad, LoadCalculation, PanelSlot, PhaseInfo, Rating, SurgeProtector,
@@ -218,4 +218,48 @@ pub struct ProjectSummary {
 pub struct PanelDirectChildren {
     pub panels: Vec<Panel>,
     pub fixtures: Vec<ElectricalFixture>,
+}
+
+// ── Slot / Phase DTOs ────────────────────────────────────────────────
+
+/// Occupancy info for a single slot in a panel.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SlotInfo {
+    pub index: u32,
+    pub is_spare: bool,
+    /// ID of the circuit occupying this slot, if any.
+    pub assigned_circuit_id: Option<String>,
+    /// Code of the occupying circuit (for direct display).
+    pub assigned_circuit_code: Option<String>,
+    /// Phase derived from `PanelSlot::phase(panel.phase_info)`.
+    pub phase: Phase,
+}
+
+/// Full slot overview for a panel — covers 1..=max_slot_count.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelSlotOverview {
+    pub panel_id: String,
+    pub panel_name: String,
+    pub max_slot_count: u32,
+    pub slots: Vec<SlotInfo>,
+}
+
+/// Three-phase balance for a panel — sums `pj` per phase across the
+/// panel's direct fixture circuits.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PhaseBalance {
+    pub panel_id: String,
+    /// Three-phase panel: populated; single-phase panel: zero.
+    pub phase_a_pj: f64,
+    pub phase_b_pj: f64,
+    pub phase_c_pj: f64,
+    /// Single-phase panel: populated; three-phase panel: zero.
+    pub single_phase_pj: f64,
+    /// `max(a,b,c) - min(a,b,c)` for three-phase; 0 for single-phase.
+    pub imbalance: f64,
+    /// Number of circuits contributing to the totals.
+    pub circuit_count: usize,
 }
