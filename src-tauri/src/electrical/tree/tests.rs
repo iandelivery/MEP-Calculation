@@ -885,3 +885,755 @@ fn get_downstream_fixtures_empty() {
     let fixtures = get_downstream_fixtures(&proj, "P1");
     assert!(fixtures.is_empty());
 }
+
+// ── get_refs_by_type tests ───────────────────────────────────────────
+
+#[test]
+fn get_refs_by_type_empty_returns_empty() {
+    let proj = empty_project();
+    let items = get_refs_by_type(&proj, RefType::LoadClassification);
+    assert!(items.is_empty());
+}
+
+#[test]
+fn get_refs_by_type_returns_load_classifications() {
+    let proj = Project {
+        load_classifications: vec![
+            LoadClassification {
+                id: "lc1".into(),
+                name: "UserLC".into(),
+                load_grade: LoadGrade::Common,
+                is_system_defined: false,
+                user_assignable: true,
+            },
+            LoadClassification {
+                id: "lc2".into(),
+                name: "SystemLC".into(),
+                load_grade: LoadGrade::Fire,
+                is_system_defined: true,
+                user_assignable: true,
+            },
+        ],
+        ..empty_project()
+    };
+    let items = get_refs_by_type(&proj, RefType::LoadClassification);
+    assert_eq!(items.len(), 2);
+    // System-defined should sort first.
+    assert_eq!(items[0].id, "lc2");
+    assert_eq!(items[0].is_system_defined, true);
+    assert_eq!(items[0].load_grade, Some(LoadGrade::Fire));
+    assert_eq!(items[1].id, "lc1");
+    assert_eq!(items[1].user_assignable, Some(true));
+}
+
+#[test]
+fn get_refs_by_type_returns_wire_types() {
+    use crate::electrical::entities::WireType;
+    let proj = Project {
+        wire_types: vec![WireType {
+            id: "wt1".into(),
+            name: "BV".into(),
+            insulation: "PVC".into(),
+            is_system_defined: false,
+            wire_size_calculation: WireSizeCalculation::ThreePhase,
+        }],
+        ..empty_project()
+    };
+    let items = get_refs_by_type(&proj, RefType::WireType);
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].insulation, Some("PVC".to_string()));
+    assert_eq!(items[0].wire_size_calculation, Some(WireSizeCalculation::ThreePhase));
+    assert_eq!(items[0].user_assignable, None);
+}
+
+// ── get_project_summary tests ────────────────────────────────────────
+
+#[test]
+fn get_project_summary_empty() {
+    let proj = empty_project();
+    let s = get_project_summary(&proj);
+    assert_eq!(s.transformer_count, 0);
+    assert_eq!(s.panel_count, 0);
+    assert_eq!(s.fixture_count, 0);
+    assert_eq!(s.circuit_count, 0);
+    assert_eq!(s.total_pe, 0.0);
+}
+
+#[test]
+fn get_project_summary_three_level_tree() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![
+            ElectricalFixture {
+                id: "F1".into(),
+                name: "F1".into(),
+                category: FixtureType::Lighting,
+                load_classification_id: String::new(),
+                load_calc: FixtureLoad { kx: 0.8, pe: 1.5, cosphi: 0.9 },
+                load_classification_ids: Vec::new(),
+                calculation_classification_id: String::new(),
+            },
+            ElectricalFixture {
+                id: "F2".into(),
+                name: "F2".into(),
+                category: FixtureType::Lighting,
+                load_classification_id: String::new(),
+                load_calc: FixtureLoad { kx: 0.8, pe: 2.5, cosphi: 0.9 },
+                load_classification_ids: Vec::new(),
+                calculation_classification_id: String::new(),
+            },
+        ],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["F1"], CircuitDestinationType::Fixture),
+            make_circuit("c3", "P1", &["F2"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let s = get_project_summary(&proj);
+    assert_eq!(s.transformer_count, 1);
+    assert_eq!(s.panel_count, 1);
+    assert_eq!(s.fixture_count, 2);
+    assert_eq!(s.circuit_count, 3);
+    assert!((s.total_pe - 4.0).abs() < 1e-9);
+}
+
+// ── get_node_path tests ──────────────────────────────────────────────
+
+#[test]
+fn get_node_path_root_returns_single_element() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        ..empty_project()
+    };
+    let path = get_node_path(&proj, "T1").expect("should return path");
+    assert_eq!(path.len(), 1);
+    assert_eq!(path[0].id, "T1");
+    assert_eq!(path[0].node_type, NodeType::Transformer);
+}
+
+#[test]
+fn get_node_path_three_level() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let path = get_node_path(&proj, "F1").expect("should return path");
+    assert_eq!(path.len(), 3);
+    assert_eq!(path[0].id, "T1");
+    assert_eq!(path[1].id, "P1");
+    assert_eq!(path[2].id, "F1");
+}
+
+#[test]
+fn get_node_path_not_found_errors() {
+    let proj = empty_project();
+    assert!(get_node_path(&proj, "nonexistent").is_err());
+}
+
+// ── search_nodes tests ───────────────────────────────────────────────
+
+#[test]
+fn search_nodes_by_name() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![Panel { name: "Lighting".into(), ..make_panel("P1") }],
+        ..empty_project()
+    };
+    let results = search_nodes(&proj, "light");
+    assert_eq!(results.len(), 1);
+    match &results[0] {
+        NodeData::Panel { data } => assert_eq!(data.id, "P1"),
+        _ => panic!("expected panel"),
+    }
+}
+
+#[test]
+fn search_nodes_by_mark() {
+    let proj = Project {
+        transformers: vec![Transformer { mark: "T1".into(), ..make_transformer("T-A") }],
+        ..empty_project()
+    };
+    let results = search_nodes(&proj, "T1");
+    assert_eq!(results.len(), 1);
+}
+
+#[test]
+fn search_nodes_empty_query_returns_empty() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        ..empty_project()
+    };
+    assert!(search_nodes(&proj, "").is_empty());
+}
+
+// ── get_panel_direct_children tests ──────────────────────────────────
+
+#[test]
+fn get_panel_direct_children_returns_panels_and_fixtures() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1"), make_panel("P2")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["P2"], CircuitDestinationType::Pdb),
+            make_circuit("c3", "P1", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let children = get_panel_direct_children(&proj, "P1").expect("ok");
+    assert_eq!(children.panels.len(), 1);
+    assert_eq!(children.panels[0].id, "P2");
+    assert_eq!(children.fixtures.len(), 1);
+    assert_eq!(children.fixtures[0].id, "F1");
+}
+
+#[test]
+fn get_panel_direct_children_leaf_panel() {
+    let proj = Project {
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture)],
+        ..empty_project()
+    };
+    let children = get_panel_direct_children(&proj, "P1").expect("ok");
+    assert!(children.panels.is_empty());
+    assert_eq!(children.fixtures.len(), 1);
+}
+
+#[test]
+fn get_panel_direct_children_not_found_errors() {
+    let proj = empty_project();
+    assert!(get_panel_direct_children(&proj, "nonexistent").is_err());
+}
+
+// ── assign_slot tests ────────────────────────────────────────────────
+
+#[test]
+fn assign_slot_normal() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    assign_slot(&mut proj, "c2", 1).expect("should assign slot");
+    let circuit = proj.circuits.iter().find(|c| c.id == "c2").unwrap();
+    assert_eq!(circuit.start_slot_index, Some(1));
+    // Panel.slots should now contain slot 1.
+    let panel = proj.panels.iter().find(|p| p.id == "P1").unwrap();
+    assert!(panel.slots.iter().any(|s| s.index == 1));
+}
+
+#[test]
+fn assign_slot_out_of_range_errors() {
+    let mut proj = Project {
+        panels: vec![make_panel("P1")],
+        circuits: vec![make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture)],
+        fixtures: vec![make_fixture("F1")],
+        ..empty_project()
+    };
+    // 0 is invalid.
+    assert!(assign_slot(&mut proj, "c1", 0).is_err());
+    // 25 > max_slot_count (24) is invalid.
+    assert!(assign_slot(&mut proj, "c1", 25).is_err());
+}
+
+#[test]
+fn assign_slot_already_occupied_errors() {
+    let mut proj = Project {
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1"), make_fixture("F2")],
+        circuits: vec![
+            make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture),
+            make_circuit("c2", "P1", &["F2"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    assign_slot(&mut proj, "c1", 1).expect("assign c1 → slot 1");
+    // Try to assign c2 to the same slot 1.
+    let err = assign_slot(&mut proj, "c2", 1).unwrap_err();
+    match err {
+        TreeError::SlotAlreadyAssigned { slot_index, existing_circuit_id } => {
+            assert_eq!(slot_index, 1);
+            assert_eq!(existing_circuit_id, "c1");
+        }
+        _ => panic!("expected SlotAlreadyAssigned"),
+    }
+}
+
+#[test]
+fn assign_slot_circuit_not_found_errors() {
+    let mut proj = empty_project();
+    assert!(assign_slot(&mut proj, "nonexistent", 1).is_err());
+}
+
+#[test]
+fn assign_slot_reassigns_same_circuit() {
+    let mut proj = Project {
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture)],
+        ..empty_project()
+    };
+    assign_slot(&mut proj, "c1", 1).expect("first assign");
+    // Move c1 from slot 1 to slot 2.
+    assign_slot(&mut proj, "c1", 2).expect("reassign");
+    let circuit = proj.circuits.iter().find(|c| c.id == "c1").unwrap();
+    assert_eq!(circuit.start_slot_index, Some(2));
+    // Slot 1 entry should have been removed (no other circuit uses it).
+    let panel = proj.panels.iter().find(|p| p.id == "P1").unwrap();
+    assert!(!panel.slots.iter().any(|s| s.index == 1));
+    assert!(panel.slots.iter().any(|s| s.index == 2));
+}
+
+// ── unassign_slot tests ──────────────────────────────────────────────
+
+#[test]
+fn unassign_slot_clears_assignment() {
+    let mut proj = Project {
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture)],
+        ..empty_project()
+    };
+    assign_slot(&mut proj, "c1", 3).expect("assign");
+    unassign_slot(&mut proj, "c1").expect("unassign");
+    let circuit = proj.circuits.iter().find(|c| c.id == "c1").unwrap();
+    assert_eq!(circuit.start_slot_index, None);
+    let panel = proj.panels.iter().find(|p| p.id == "P1").unwrap();
+    assert!(!panel.slots.iter().any(|s| s.index == 3));
+}
+
+#[test]
+fn unassign_slot_idempotent() {
+    let mut proj = Project {
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture)],
+        ..empty_project()
+    };
+    // No slot assigned — should still succeed.
+    unassign_slot(&mut proj, "c1").expect("idempotent");
+    let circuit = proj.circuits.iter().find(|c| c.id == "c1").unwrap();
+    assert_eq!(circuit.start_slot_index, None);
+}
+
+#[test]
+fn unassign_slot_circuit_not_found_errors() {
+    let mut proj = empty_project();
+    assert!(unassign_slot(&mut proj, "nonexistent").is_err());
+}
+
+// ── get_panel_slot_overview tests ────────────────────────────────────
+
+#[test]
+fn get_panel_slot_overview_empty_panel() {
+    let proj = Project {
+        panels: vec![make_panel("P1")],
+        ..empty_project()
+    };
+    let overview = get_panel_slot_overview(&proj, "P1").expect("ok");
+    assert_eq!(overview.panel_id, "P1");
+    assert_eq!(overview.max_slot_count, 24);
+    assert_eq!(overview.slots.len(), 24);
+    assert_eq!(overview.slots[0].index, 1);
+    assert!(overview.slots[0].assigned_circuit_id.is_none());
+}
+
+#[test]
+fn get_panel_slot_overview_with_assigned_slot() {
+    let proj = Project {
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            {
+                let mut c = make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture);
+                c.start_slot_index = Some(2);
+                c.code = "1W1".into();
+                c
+            },
+        ],
+        ..empty_project()
+    };
+    let overview = get_panel_slot_overview(&proj, "P1").expect("ok");
+    assert_eq!(overview.slots[1].assigned_circuit_id, Some("c1".to_string()));
+    assert_eq!(overview.slots[1].assigned_circuit_code, Some("1W1".to_string()));
+    assert!(overview.slots[0].assigned_circuit_id.is_none());
+}
+
+#[test]
+fn get_panel_slot_overview_three_phase_phase_rotation() {
+    use crate::electrical::value_objects::PhaseInfo;
+    use crate::electrical::enums::{Phase, Voltage};
+    let proj = Project {
+        panels: vec![Panel {
+            phase_info: PhaseInfo {
+                voltage: Voltage::V380,
+                phase: Phase::Three,
+                ..PhaseInfo::default()
+            },
+            ..make_panel("P1")
+        }],
+        ..empty_project()
+    };
+    let overview = get_panel_slot_overview(&proj, "P1").expect("ok");
+    // Slot 1 → A, slot 2 → B, slot 3 → C, slot 4 → A again.
+    assert_eq!(overview.slots[0].phase, Phase::A);
+    assert_eq!(overview.slots[1].phase, Phase::B);
+    assert_eq!(overview.slots[2].phase, Phase::C);
+    assert_eq!(overview.slots[3].phase, Phase::A);
+}
+
+#[test]
+fn get_panel_slot_overview_panel_not_found_errors() {
+    let proj = empty_project();
+    assert!(get_panel_slot_overview(&proj, "nonexistent").is_err());
+}
+
+// ── get_phase_balance tests ──────────────────────────────────────────
+
+#[test]
+fn get_phase_balance_single_phase_panel() {
+    use crate::electrical::value_objects::PhaseInfo;
+    use crate::electrical::enums::{Phase, Voltage};
+    let proj = Project {
+        panels: vec![Panel {
+            phase_info: PhaseInfo {
+                voltage: Voltage::V220,
+                phase: Phase::Single,
+                ..PhaseInfo::default()
+            },
+            ..make_panel("P1")
+        }],
+        fixtures: vec![
+            ElectricalFixture {
+                id: "F1".into(),
+                name: "F1".into(),
+                category: FixtureType::Lighting,
+                load_classification_id: String::new(),
+                load_calc: FixtureLoad { kx: 1.0, pe: 1.0, cosphi: 1.0 },
+                load_classification_ids: Vec::new(),
+                calculation_classification_id: String::new(),
+            },
+        ],
+        circuits: vec![{
+            let mut c = make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture);
+            c.start_slot_index = Some(1);
+            c
+        }],
+        ..empty_project()
+    };
+    let bal = get_phase_balance(&proj, "P1").expect("ok");
+    assert!((bal.single_phase_pj - 1.0).abs() < 1e-9);
+    assert_eq!(bal.circuit_count, 1);
+    assert!((bal.imbalance - 0.0).abs() < 1e-9);
+}
+
+#[test]
+fn get_phase_balance_three_phase_distribution() {
+    use crate::electrical::value_objects::PhaseInfo;
+    use crate::electrical::enums::{Phase, Voltage};
+    let proj = Project {
+        panels: vec![Panel {
+            phase_info: PhaseInfo {
+                voltage: Voltage::V380,
+                phase: Phase::Three,
+                ..PhaseInfo::default()
+            },
+            ..make_panel("P1")
+        }],
+        fixtures: vec![
+            ElectricalFixture {
+                id: "F1".into(),
+                name: "F1".into(),
+                category: FixtureType::Lighting,
+                load_classification_id: String::new(),
+                load_calc: FixtureLoad { kx: 1.0, pe: 3.0, cosphi: 1.0 },
+                load_classification_ids: Vec::new(),
+                calculation_classification_id: String::new(),
+            },
+            ElectricalFixture {
+                id: "F2".into(),
+                name: "F2".into(),
+                category: FixtureType::Lighting,
+                load_classification_id: String::new(),
+                load_calc: FixtureLoad { kx: 1.0, pe: 2.0, cosphi: 1.0 },
+                load_classification_ids: Vec::new(),
+                calculation_classification_id: String::new(),
+            },
+            ElectricalFixture {
+                id: "F3".into(),
+                name: "F3".into(),
+                category: FixtureType::Lighting,
+                load_classification_id: String::new(),
+                load_calc: FixtureLoad { kx: 1.0, pe: 1.0, cosphi: 1.0 },
+                load_classification_ids: Vec::new(),
+                calculation_classification_id: String::new(),
+            },
+        ],
+        circuits: vec![
+            {
+                let mut c = make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture);
+                c.start_slot_index = Some(1); // Phase A
+                c
+            },
+            {
+                let mut c = make_circuit("c2", "P1", &["F2"], CircuitDestinationType::Fixture);
+                c.start_slot_index = Some(2); // Phase B
+                c
+            },
+            {
+                let mut c = make_circuit("c3", "P1", &["F3"], CircuitDestinationType::Fixture);
+                c.start_slot_index = Some(3); // Phase C
+                c
+            },
+        ],
+        ..empty_project()
+    };
+    let bal = get_phase_balance(&proj, "P1").expect("ok");
+    assert!((bal.phase_a_pj - 3.0).abs() < 1e-9);
+    assert!((bal.phase_b_pj - 2.0).abs() < 1e-9);
+    assert!((bal.phase_c_pj - 1.0).abs() < 1e-9);
+    assert_eq!(bal.circuit_count, 3);
+    // imbalance = max(3,2,1) - min(3,2,1) = 3 - 1 = 2
+    assert!((bal.imbalance - 2.0).abs() < 1e-9);
+}
+
+#[test]
+fn get_phase_balance_skips_unassigned_slot_circuits() {
+    let proj = Project {
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture),
+            // c1 has no slot assigned.
+        ],
+        ..empty_project()
+    };
+    let bal = get_phase_balance(&proj, "P1").expect("ok");
+    assert_eq!(bal.circuit_count, 0);
+    assert!((bal.single_phase_pj - 0.0).abs() < 1e-9);
+}
+
+// ── clone_subtree tests ──────────────────────────────────────────────
+
+#[test]
+fn clone_subtree_simple_panel_with_fixture() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let new_id = clone_subtree(
+        &mut proj,
+        CloneSubtreeRequest {
+            source_node_id: "P1".to_string(),
+            new_parent_id: "T1".to_string(),
+            new_name: Some("ClonedP1".to_string()),
+            new_mark: Some("2AL".to_string()),
+        },
+    )
+    .expect("should clone");
+    // Originals still exist.
+    assert_eq!(proj.panels.iter().filter(|p| p.id == "P1").count(), 1);
+    // Clone added.
+    assert_eq!(proj.panels.len(), 2);
+    let cloned = proj.panels.iter().find(|p| p.id == new_id).unwrap();
+    assert_eq!(cloned.name, "ClonedP1");
+    assert_eq!(cloned.mark, "2AL");
+    assert!(cloned.slots.is_empty()); // Slots not copied.
+    // New circuit connecting T1 → new_id should exist.
+    assert!(proj.circuits.iter().any(|c| c.source_panel_id == "T1" && c.destination_ids.contains(&new_id)));
+    // Original fixture F1 still there; a new fixture should be present.
+    assert_eq!(proj.fixtures.len(), 2);
+}
+
+#[test]
+fn clone_subtree_nested_panels() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1"), make_panel("P2")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["P2"], CircuitDestinationType::Pdb),
+            make_circuit("c3", "P2", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let new_id = clone_subtree(
+        &mut proj,
+        CloneSubtreeRequest {
+            source_node_id: "P1".to_string(),
+            new_parent_id: "T1".to_string(),
+            new_name: None,
+            new_mark: None,
+        },
+    )
+    .expect("should clone nested");
+    // Original: 2 panels + 1 fixture. Cloned: 2 panels + 1 fixture. Total: 4 + 2.
+    assert_eq!(proj.panels.len(), 4);
+    assert_eq!(proj.fixtures.len(), 2);
+    // Circuits: original 3 + cloned internal (c2 equiv) + cloned internal (c3 equiv) + new root edge = 6.
+    assert_eq!(proj.circuits.len(), 6);
+    // New root connects to T1.
+    assert!(proj.circuits.iter().any(|c| c.source_panel_id == "T1" && c.destination_ids.contains(&new_id)));
+}
+
+#[test]
+fn clone_subtree_transformer_rejected() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1"), make_transformer("T2")],
+        ..empty_project()
+    };
+    let err = clone_subtree(
+        &mut proj,
+        CloneSubtreeRequest {
+            source_node_id: "T1".to_string(),
+            new_parent_id: "T2".to_string(),
+            new_name: None,
+            new_mark: None,
+        },
+    )
+    .unwrap_err();
+    match err {
+        TreeError::CannotCloneTransformer => {}
+        _ => panic!("expected CannotCloneTransformer"),
+    }
+}
+
+#[test]
+fn clone_subtree_invalid_parent_errors() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    // F1 is a fixture — not a valid parent for a Panel.
+    assert!(clone_subtree(
+        &mut proj,
+        CloneSubtreeRequest {
+            source_node_id: "P1".to_string(),
+            new_parent_id: "F1".to_string(),
+            new_name: None,
+            new_mark: None,
+        }
+    )
+    .is_err());
+}
+
+#[test]
+fn clone_subtree_source_not_found_errors() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        ..empty_project()
+    };
+    assert!(clone_subtree(
+        &mut proj,
+        CloneSubtreeRequest {
+            source_node_id: "nonexistent".to_string(),
+            new_parent_id: "T1".to_string(),
+            new_name: None,
+            new_mark: None,
+        }
+    )
+    .is_err());
+}
+
+// ── batch_delete_nodes tests ─────────────────────────────────────────
+
+#[test]
+fn batch_delete_nodes_independent() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1"), make_panel("P2")],
+        fixtures: vec![make_fixture("F1"), make_fixture("F2")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "T1", &["P2"], CircuitDestinationType::Pdb),
+            make_circuit("c3", "P1", &["F1"], CircuitDestinationType::Fixture),
+            make_circuit("c4", "P2", &["F2"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let count = batch_delete_nodes(&mut proj, &["F1".to_string(), "F2".to_string()]).expect("ok");
+    assert_eq!(count, 2);
+    assert!(proj.fixtures.is_empty());
+    // Circuits c3 and c4 should be removed (referenced F1 and F2).
+    assert_eq!(proj.circuits.len(), 2);
+}
+
+#[test]
+fn batch_delete_nodes_with_subtree() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1"), make_panel("P2")],
+        fixtures: vec![make_fixture("F1"), make_fixture("F2")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "T1", &["P2"], CircuitDestinationType::Pdb),
+            make_circuit("c3", "P1", &["F1"], CircuitDestinationType::Fixture),
+            make_circuit("c4", "P2", &["F2"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    // Delete P1 (cascade to F1) and F2.
+    let count = batch_delete_nodes(&mut proj, &["P1".to_string(), "F2".to_string()]).expect("ok");
+    // doomed = {P1, F1, F2} = 3.
+    assert_eq!(count, 3);
+    assert_eq!(proj.panels.len(), 1);
+    assert!(proj.panels.iter().any(|p| p.id == "P2"));
+    assert!(proj.fixtures.is_empty());
+}
+
+#[test]
+fn batch_delete_nodes_skips_nonexistent() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    // Mix valid + invalid ids.
+    let count = batch_delete_nodes(&mut proj, &["F1".to_string(), "nope".to_string()]).expect("ok");
+    assert_eq!(count, 1);
+    assert!(proj.fixtures.is_empty());
+}
+
+#[test]
+fn batch_delete_nodes_empty_input_returns_zero() {
+    let mut proj = Project {
+        transformers: vec![make_transformer("T1")],
+        ..empty_project()
+    };
+    let count = batch_delete_nodes(&mut proj, &[]).expect("ok");
+    assert_eq!(count, 0);
+    assert_eq!(proj.transformers.len(), 1);
+}
