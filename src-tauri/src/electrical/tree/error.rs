@@ -17,4 +17,12 @@ pub enum TreeError {
     ReorderMismatch,
     #[error("DAG validation failed: {0}")]
     DagValidation(String),
+    #[error("reference data not found: {0}")]
+    RefNotFound(String),
+    #[error("cannot modify system-defined reference data: {0}")]
+    SystemDefinedProtected(String),
+    #[error("cannot delete: reference data is in use by {ref_count} entities")]
+    RefInUse { ref_count: usize },
+    #[error("circuit not found: {0}")]
+    CircuitNotFound(String),
 }

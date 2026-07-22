@@ -1,9 +1,10 @@
 use super::*;
 use super::ops::*;
-use crate::electrical::entities::{Circuit, ElectricalFixture, Panel, Transformer};
+use crate::electrical::entities::{Circuit, ElectricalFixture, LoadClassification, Panel, Transformer};
 use crate::electrical::enums::{
     CableConnectionType, CircuitDestinationType, FixtureType,
-    LoadCalculationType, PanelSupplyMode, PanelType, SldCircuitType,
+    LoadCalculationType, LoadGrade, PanelSupplyMode, PanelType, SldCircuitType,
+    WireSizeCalculation,
 };
 use crate::electrical::project::Project;
 use crate::electrical::value_objects::{
@@ -21,6 +22,8 @@ fn make_transformer(id: &str) -> Transformer {
         load_calc: LoadCalculation::default(),
         phase_info: PhaseInfo::default(),
         rating: Rating::default(),
+        load_classification_ids: Vec::new(),
+        calculation_classification_id: String::new(),
     }
 }
 
@@ -490,4 +493,395 @@ fn get_node_fixture() {
 fn get_node_not_found_errors() {
     let proj = empty_project();
     assert!(get_node(&proj, "nonexistent").is_err());
+}
+
+// ── Reference Data CRUD tests ────────────────────────────────────────
+
+#[test]
+fn create_ref_load_classification() {
+    let mut proj = empty_project();
+    let req = CreateRefRequest {
+        ref_type: RefType::LoadClassification,
+        name: "Lighting".to_string(),
+        load_grade: Some(LoadGrade::Common),
+        insulation: None,
+        wire_size_calculation: None,
+    };
+    let id = create_ref(&mut proj, req).expect("should create");
+    assert_eq!(proj.load_classifications.len(), 1);
+    assert_eq!(proj.load_classifications[0].id, id);
+    assert_eq!(proj.load_classifications[0].name, "Lighting");
+    assert!(!proj.load_classifications[0].is_system_defined);
+}
+
+#[test]
+fn create_ref_wire_type() {
+    let mut proj = empty_project();
+    let req = CreateRefRequest {
+        ref_type: RefType::WireType,
+        name: "BV-2.5".to_string(),
+        load_grade: None,
+        insulation: Some("PVC".to_string()),
+        wire_size_calculation: Some(WireSizeCalculation::SinglePhase),
+    };
+    let id = create_ref(&mut proj, req).expect("should create");
+    assert_eq!(proj.wire_types.len(), 1);
+    assert_eq!(proj.wire_types[0].id, id);
+    assert_eq!(proj.wire_types[0].insulation, "PVC");
+}
+
+#[test]
+fn create_ref_conduit_type() {
+    let mut proj = empty_project();
+    let req = CreateRefRequest {
+        ref_type: RefType::ConduitType,
+        name: "SC20".to_string(),
+        load_grade: None,
+        insulation: None,
+        wire_size_calculation: None,
+    };
+    create_ref(&mut proj, req).expect("should create");
+    assert_eq!(proj.conduit_types.len(), 1);
+}
+
+#[test]
+fn create_ref_cable_tray_type() {
+    let mut proj = empty_project();
+    let req = CreateRefRequest {
+        ref_type: RefType::CableTrayType,
+        name: "LQ-100".to_string(),
+        load_grade: None,
+        insulation: None,
+        wire_size_calculation: None,
+    };
+    create_ref(&mut proj, req).expect("should create");
+    assert_eq!(proj.cable_tray_types.len(), 1);
+}
+
+#[test]
+fn update_ref_name() {
+    let mut proj = empty_project();
+    let id = create_ref(&mut proj, CreateRefRequest {
+        ref_type: RefType::ConduitType,
+        name: "Old".to_string(),
+        load_grade: None, insulation: None, wire_size_calculation: None,
+    }).unwrap();
+    update_ref(&mut proj, &id, PatchRef::ConduitType {
+        name: Some("New".to_string()),
+    }).expect("should update");
+    assert_eq!(proj.conduit_types[0].name, "New");
+}
+
+#[test]
+fn update_ref_system_defined_errors() {
+    let mut proj = empty_project();
+    proj.load_classifications.push(LoadClassification {
+        id: "sys-1".to_string(),
+        name: "System".to_string(),
+        load_grade: LoadGrade::Common,
+        is_system_defined: true,
+        user_assignable: true,
+    });
+    let result = update_ref(&mut proj, "sys-1", PatchRef::LoadClassification {
+        name: Some("Hack".to_string()),
+        load_grade: None,
+        user_assignable: None,
+    });
+    assert!(result.is_err());
+}
+
+#[test]
+fn update_ref_system_defined_allows_user_assignable() {
+    let mut proj = empty_project();
+    proj.load_classifications.push(LoadClassification {
+        id: "sys-1".to_string(),
+        name: "System".to_string(),
+        load_grade: LoadGrade::Common,
+        is_system_defined: true,
+        user_assignable: true,
+    });
+    update_ref(&mut proj, "sys-1", PatchRef::LoadClassification {
+        name: None,
+        load_grade: None,
+        user_assignable: Some(false),
+    }).expect("should allow user_assignable edit");
+    assert!(!proj.load_classifications[0].user_assignable);
+}
+
+#[test]
+fn delete_ref_no_references() {
+    let mut proj = empty_project();
+    let id = create_ref(&mut proj, CreateRefRequest {
+        ref_type: RefType::ConduitType,
+        name: "SC20".to_string(),
+        load_grade: None, insulation: None, wire_size_calculation: None,
+    }).unwrap();
+    delete_ref(&mut proj, &id).expect("should delete");
+    assert!(proj.conduit_types.is_empty());
+}
+
+#[test]
+fn delete_ref_in_use_errors() {
+    let mut proj = empty_project();
+    let lc_id = create_ref(&mut proj, CreateRefRequest {
+        ref_type: RefType::LoadClassification,
+        name: "Lighting".to_string(),
+        load_grade: Some(LoadGrade::Common),
+        insulation: None, wire_size_calculation: None,
+    }).unwrap();
+    // Simulate usage by a fixture.
+    proj.fixtures.push(ElectricalFixture {
+        id: "f1".to_string(),
+        name: "F1".to_string(),
+        category: FixtureType::Lighting,
+        load_classification_id: lc_id.clone(),
+        load_calc: FixtureLoad::default(),
+        load_classification_ids: vec![lc_id.clone()],
+        calculation_classification_id: String::new(),
+    });
+    assert!(delete_ref(&mut proj, &lc_id).is_err());
+}
+
+#[test]
+fn delete_ref_system_defined_errors() {
+    let mut proj = empty_project();
+    proj.load_classifications.push(LoadClassification {
+        id: "sys-1".to_string(),
+        name: "System".to_string(),
+        load_grade: LoadGrade::Common,
+        is_system_defined: true,
+        user_assignable: true,
+    });
+    assert!(delete_ref(&mut proj, "sys-1").is_err());
+}
+
+// ── Circuit edit tests ───────────────────────────────────────────────
+
+#[test]
+fn get_circuit_returns_circuit() {
+    let proj = Project {
+        circuits: vec![make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb)],
+        ..empty_project()
+    };
+    let c = get_circuit(&proj, "c1").expect("should find");
+    assert_eq!(c.id, "c1");
+}
+
+#[test]
+fn get_circuit_not_found_errors() {
+    let proj = empty_project();
+    assert!(get_circuit(&proj, "nonexistent").is_err());
+}
+
+#[test]
+fn get_circuits_by_panel_returns_circuits() {
+    let proj = Project {
+        circuits: vec![
+            make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture),
+            make_circuit("c2", "P1", &["F2"], CircuitDestinationType::Fixture),
+            make_circuit("c3", "P2", &["F3"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let circuits = get_circuits_by_panel(&proj, "P1");
+    assert_eq!(circuits.len(), 2);
+}
+
+#[test]
+fn update_circuit_code() {
+    let mut proj = Project {
+        circuits: vec![make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture)],
+        ..empty_project()
+    };
+    let patch = PatchCircuit {
+        name: None,
+        code: Some("1W1".to_string()),
+        cable_connection_type: None,
+        sld_circuit_type: None,
+        load_calc_type: None,
+        start_slot_index: None,
+        wiring_spec: None,
+        breaker_spec: None,
+    };
+    update_circuit(&mut proj, "c1", patch).expect("should update");
+    assert_eq!(proj.circuits[0].code, "1W1");
+}
+
+#[test]
+fn update_circuit_clear_slot() {
+    let mut proj = Project {
+        circuits: vec![make_circuit("c1", "P1", &["F1"], CircuitDestinationType::Fixture)],
+        ..empty_project()
+    };
+    // Set a slot first.
+    proj.circuits[0].start_slot_index = Some(3);
+    // Clear it with Some(None).
+    let patch = PatchCircuit {
+        name: None, code: None, cable_connection_type: None, sld_circuit_type: None,
+        load_calc_type: None, start_slot_index: Some(None),
+        wiring_spec: None, breaker_spec: None,
+    };
+    update_circuit(&mut proj, "c1", patch).expect("should clear slot");
+    assert_eq!(proj.circuits[0].start_slot_index, None);
+}
+
+#[test]
+fn update_circuit_not_found_errors() {
+    let mut proj = empty_project();
+    let patch = PatchCircuit {
+        name: None, code: None, cable_connection_type: None, sld_circuit_type: None,
+        load_calc_type: None, start_slot_index: None,
+        wiring_spec: None, breaker_spec: None,
+    };
+    assert!(update_circuit(&mut proj, "nonexistent", patch).is_err());
+}
+
+// ── enrich_derived_fields tests ───────────────────────────────────────
+
+#[test]
+fn enrich_derived_fields_populates_panel() {
+    let mut proj = Project {
+        load_classifications: vec![LoadClassification {
+            id: "lc-1".to_string(),
+            name: "Lighting".to_string(),
+            load_grade: LoadGrade::Common,
+            is_system_defined: false,
+            user_assignable: true,
+        }],
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![ElectricalFixture {
+            id: "f1".to_string(),
+            name: "F1".to_string(),
+            category: FixtureType::Lighting,
+            load_classification_id: "lc-1".to_string(),
+            load_calc: FixtureLoad::default(),
+            load_classification_ids: vec!["lc-1".to_string()],
+            calculation_classification_id: String::new(),
+        }],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["f1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    enrich_derived_fields(&mut proj).expect("should enrich");
+    let panel = &proj.panels[0];
+    assert!(panel.load_classification_ids.contains(&"lc-1".to_string()));
+    assert_eq!(panel.calculation_classification_id, "lc-1");
+    // Transformer should also have the aggregated ID.
+    assert!(proj.transformers[0].load_classification_ids.contains(&"lc-1".to_string()));
+}
+
+#[test]
+fn enrich_derived_fields_fire_grade_priority() {
+    let mut proj = Project {
+        load_classifications: vec![
+            LoadClassification {
+                id: "lc-common".to_string(),
+                name: "Common".to_string(),
+                load_grade: LoadGrade::Common,
+                is_system_defined: false, user_assignable: true,
+            },
+            LoadClassification {
+                id: "lc-fire".to_string(),
+                name: "Fire".to_string(),
+                load_grade: LoadGrade::Fire,
+                is_system_defined: false, user_assignable: true,
+            },
+        ],
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![
+            ElectricalFixture {
+                id: "f1".to_string(), name: "F1".to_string(),
+                category: FixtureType::Lighting,
+                load_classification_id: "lc-common".to_string(),
+                load_calc: FixtureLoad::default(),
+                load_classification_ids: vec!["lc-common".to_string()],
+                calculation_classification_id: String::new(),
+            },
+            ElectricalFixture {
+                id: "f2".to_string(), name: "F2".to_string(),
+                category: FixtureType::Lighting,
+                load_classification_id: "lc-fire".to_string(),
+                load_calc: FixtureLoad::default(),
+                load_classification_ids: vec!["lc-fire".to_string()],
+                calculation_classification_id: String::new(),
+            },
+        ],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["f1"], CircuitDestinationType::Fixture),
+            make_circuit("c3", "P1", &["f2"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    enrich_derived_fields(&mut proj).expect("should enrich");
+    // Panel should have both IDs, with fire taking priority.
+    let panel = &proj.panels[0];
+    assert!(panel.load_classification_ids.contains(&"lc-common".to_string()));
+    assert!(panel.load_classification_ids.contains(&"lc-fire".to_string()));
+    assert_eq!(panel.calculation_classification_id, "lc-fire");
+}
+
+// ── validate_project tests ───────────────────────────────────────────
+
+#[test]
+fn validate_project_clean() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1")],
+        fixtures: vec![make_fixture("F1")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["F1"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    assert!(validate_project(&proj).is_ok());
+}
+
+#[test]
+fn validate_project_dangling_ref() {
+    let proj = Project {
+        circuits: vec![make_circuit("c1", "nonexistent", &["P1"], CircuitDestinationType::Pdb)],
+        ..empty_project()
+    };
+    let result = validate_project(&proj);
+    assert!(result.is_err());
+    let errors = result.unwrap_err();
+    assert!(errors.iter().any(|e| e.code == "DANGLING_SOURCE_REF"));
+}
+
+// ── get_downstream_fixtures tests ────────────────────────────────────
+
+#[test]
+fn get_downstream_fixtures_three_level() {
+    let proj = Project {
+        transformers: vec![make_transformer("T1")],
+        panels: vec![make_panel("P1"), make_panel("P2")],
+        fixtures: vec![make_fixture("F1"), make_fixture("F2")],
+        circuits: vec![
+            make_circuit("c1", "T1", &["P1"], CircuitDestinationType::Pdb),
+            make_circuit("c2", "P1", &["P2"], CircuitDestinationType::Pdb),
+            make_circuit("c3", "P1", &["F1"], CircuitDestinationType::Fixture),
+            make_circuit("c4", "P2", &["F2"], CircuitDestinationType::Fixture),
+        ],
+        ..empty_project()
+    };
+    let fixtures = get_downstream_fixtures(&proj, "P1");
+    assert_eq!(fixtures.len(), 2);
+    assert!(fixtures.contains(&"F1".to_string()));
+    assert!(fixtures.contains(&"F2".to_string()));
+}
+
+#[test]
+fn get_downstream_fixtures_empty() {
+    let proj = Project {
+        panels: vec![make_panel("P1")],
+        ..empty_project()
+    };
+    let fixtures = get_downstream_fixtures(&proj, "P1");
+    assert!(fixtures.is_empty());
 }
