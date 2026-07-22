@@ -21,6 +21,7 @@ pub use model::{
 };
 pub use ops::{
     create_node, create_ref, delete_node, delete_ref, enrich_derived_fields, get_circuit,
-    get_circuits_by_panel, get_downstream_fixtures, get_node, get_ref_type, move_node,
-    reorder_children, update_circuit, update_node, update_ref, validate_project,
+    get_circuits_by_panel, get_downstream_fixtures, get_node, get_node_path, get_panel_direct_children,
+    get_project_summary, get_ref_type, get_refs_by_type, move_node, reorder_children, search_nodes,
+    update_circuit, update_node, update_ref, validate_project,
 };

@@ -17,8 +17,8 @@ use crate::electrical::value_objects::{
 
 use super::error::TreeError;
 use super::model::{
-    CreateNodeRequest, CreateRefRequest, NodeData, NodeType, PatchCircuit, PatchNode, PatchRef,
-    RefType, ValidationError,
+    CreateNodeRequest, CreateRefRequest, NodeData, NodeType, PanelDirectChildren, PatchCircuit,
+    PatchNode, PatchRef, ProjectSummary, RefListItem, RefType, TreeNode, ValidationError,
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────
@@ -862,4 +862,257 @@ pub fn validate_project(project: &Project) -> Result<(), Vec<ValidationError>> {
 /// Get all downstream fixture IDs from a panel (public API).
 pub fn get_downstream_fixtures(project: &Project, panel_id: &str) -> Vec<String> {
     collect_downstream_fixtures(project, panel_id)
+}
+
+// ── Query Operations ─────────────────────────────────────────────────
+
+/// Return all reference data entries of the given type, sorted by:
+/// 1. `is_system_defined = true` first (common defaults)
+/// 2. `name` ascending (lexicographic)
+pub fn get_refs_by_type(project: &Project, ref_type: RefType) -> Vec<RefListItem> {
+    let mut items: Vec<RefListItem> = match ref_type {
+        RefType::LoadClassification => project
+            .load_classifications
+            .iter()
+            .map(|lc| RefListItem {
+                id: lc.id.clone(),
+                name: lc.name.clone(),
+                ref_type: RefType::LoadClassification,
+                load_grade: Some(lc.load_grade),
+                insulation: None,
+                wire_size_calculation: None,
+                is_system_defined: lc.is_system_defined,
+                user_assignable: Some(lc.user_assignable),
+            })
+            .collect(),
+        RefType::WireType => project
+            .wire_types
+            .iter()
+            .map(|wt| RefListItem {
+                id: wt.id.clone(),
+                name: wt.name.clone(),
+                ref_type: RefType::WireType,
+                load_grade: None,
+                insulation: Some(wt.insulation.clone()),
+                wire_size_calculation: Some(wt.wire_size_calculation),
+                is_system_defined: wt.is_system_defined,
+                user_assignable: None,
+            })
+            .collect(),
+        RefType::ConduitType => project
+            .conduit_types
+            .iter()
+            .map(|ct| RefListItem {
+                id: ct.id.clone(),
+                name: ct.name.clone(),
+                ref_type: RefType::ConduitType,
+                load_grade: None,
+                insulation: None,
+                wire_size_calculation: None,
+                is_system_defined: ct.is_system_defined,
+                user_assignable: None,
+            })
+            .collect(),
+        RefType::CableTrayType => project
+            .cable_tray_types
+            .iter()
+            .map(|ct| RefListItem {
+                id: ct.id.clone(),
+                name: ct.name.clone(),
+                ref_type: RefType::CableTrayType,
+                load_grade: None,
+                insulation: None,
+                wire_size_calculation: None,
+                is_system_defined: ct.is_system_defined,
+                user_assignable: None,
+            })
+            .collect(),
+    };
+    // Sort: system-defined first, then by name ascending.
+    items.sort_by(|a, b| {
+        b.is_system_defined
+            .cmp(&a.is_system_defined)
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+    items
+}
+
+/// Compute a project-level summary: node counts and total device power.
+pub fn get_project_summary(project: &Project) -> ProjectSummary {
+    let total_pe: f64 = project.fixtures.iter().map(|f| f.load_calc.pe).sum();
+    ProjectSummary {
+        schema_version: project.schema_version.clone(),
+        transformer_count: project.transformers.len(),
+        panel_count: project.panels.len(),
+        fixture_count: project.fixtures.len(),
+        circuit_count: project.circuits.len(),
+        load_classification_count: project.load_classifications.len(),
+        wire_type_count: project.wire_types.len(),
+        conduit_type_count: project.conduit_types.len(),
+        cable_tray_type_count: project.cable_tray_types.len(),
+        total_pe,
+    }
+}
+
+/// Build a `TreeNode` snapshot for a single node by id (lightweight,
+/// matches the `build_tree` output shape).
+fn build_tree_node_for(project: &Project, node_id: &str, node_type: NodeType) -> Option<TreeNode> {
+    match node_type {
+        NodeType::Transformer => project.transformers.iter().find(|t| t.id == node_id).map(|t| TreeNode {
+            node_type: NodeType::Transformer,
+            id: t.id.clone(),
+            name: t.name.clone(),
+            mark: Some(t.mark.clone()),
+            children: Vec::new(),
+        }),
+        NodeType::Panel => project.panels.iter().find(|p| p.id == node_id).map(|p| TreeNode {
+            node_type: NodeType::Panel,
+            id: p.id.clone(),
+            name: p.name.clone(),
+            mark: Some(p.mark.clone()),
+            children: Vec::new(),
+        }),
+        NodeType::Fixture => project.fixtures.iter().find(|f| f.id == node_id).map(|f| TreeNode {
+            node_type: NodeType::Fixture,
+            id: f.id.clone(),
+            name: f.name.clone(),
+            mark: None,
+            children: Vec::new(),
+        }),
+    }
+}
+
+/// Find the parent id of `node_id` by scanning circuits for one whose
+/// `destination_ids` contains `node_id`. Returns `None` if the node is
+/// a root (transformer) or has no incoming edge.
+fn find_parent_id(project: &Project, node_id: &str) -> Option<String> {
+    for circuit in &project.circuits {
+        if circuit.destination_ids.iter().any(|d| d == node_id) {
+            return Some(circuit.source_panel_id.clone());
+        }
+    }
+    None
+}
+
+/// Return the path from the root (transformer) down to `node_id`, inclusive.
+///
+/// The path is ordered root → ... → node. Returns an error if `node_id`
+/// does not exist or cannot be reached from any root.
+pub fn get_node_path(project: &Project, node_id: &str) -> Result<Vec<TreeNode>, TreeError> {
+    let node_type = node_exists(project, node_id)
+        .ok_or_else(|| TreeError::NodeNotFound(node_id.to_string()))?;
+
+    // Walk upward from node_id to the root, collecting ids.
+    let mut path_ids: Vec<(String, NodeType)> = vec![(node_id.to_string(), node_type)];
+    let mut current = node_id.to_string();
+    while let Some(parent_id) = find_parent_id(project, &current) {
+        if parent_id == current {
+            // Defensive: self-loop should not happen (DAG validated).
+            break;
+        }
+        let parent_type = node_exists(project, &parent_id)
+            .ok_or_else(|| TreeError::ParentNotFound(parent_id.clone()))?;
+        path_ids.push((parent_id.clone(), parent_type));
+        current = parent_id;
+    }
+
+    // Reverse so root is first.
+    path_ids.reverse();
+
+    // Build TreeNode for each path entry.
+    let path: Vec<TreeNode> = path_ids
+        .into_iter()
+        .filter_map(|(id, nt)| build_tree_node_for(project, &id, nt))
+        .collect();
+
+    if path.is_empty() {
+        return Err(TreeError::NodeNotFound(node_id.to_string()));
+    }
+    Ok(path)
+}
+
+/// Case-insensitive substring search over node `name` and `mark`.
+///
+/// Returns up to 100 matches across all three node collections.
+pub fn search_nodes(project: &Project, query: &str) -> Vec<NodeData> {
+    if query.is_empty() {
+        return Vec::new();
+    }
+    let q = query.to_lowercase();
+    let mut results: Vec<NodeData> = Vec::new();
+    let mut count = 0;
+    const LIMIT: usize = 100;
+
+    for t in &project.transformers {
+        if count >= LIMIT {
+            break;
+        }
+        if t.name.to_lowercase().contains(&q) || t.mark.to_lowercase().contains(&q) {
+            results.push(NodeData::Transformer { data: t.clone() });
+            count += 1;
+        }
+    }
+    for p in &project.panels {
+        if count >= LIMIT {
+            break;
+        }
+        if p.name.to_lowercase().contains(&q) || p.mark.to_lowercase().contains(&q) {
+            results.push(NodeData::Panel { data: p.clone() });
+            count += 1;
+        }
+    }
+    for f in &project.fixtures {
+        if count >= LIMIT {
+            break;
+        }
+        if f.name.to_lowercase().contains(&q) {
+            results.push(NodeData::Fixture { data: f.clone() });
+            count += 1;
+        }
+    }
+    results
+}
+
+/// Return the direct child panels and fixtures of `panel_id`.
+///
+/// Does not recurse — grandchildren are not included.
+pub fn get_panel_direct_children(
+    project: &Project,
+    panel_id: &str,
+) -> Result<PanelDirectChildren, TreeError> {
+    match node_exists(project, panel_id) {
+        Some(NodeType::Panel) => {}
+        Some(other) => {
+            return Err(TreeError::TypeMismatch {
+                expected: "panel".into(),
+                found: format!("{:?}", other).to_lowercase(),
+            })
+        }
+        None => return Err(TreeError::NodeNotFound(panel_id.to_string())),
+    }
+
+    let mut panels = Vec::new();
+    let mut fixtures = Vec::new();
+    for circuit in &project.circuits {
+        if circuit.source_panel_id != panel_id {
+            continue;
+        }
+        match circuit.destination_type {
+            CircuitDestinationType::Pdb => {
+                for dest_id in &circuit.destination_ids {
+                    if let Some(p) = project.panels.iter().find(|p| &p.id == dest_id) {
+                        panels.push(p.clone());
+                    }
+                }
+            }
+            CircuitDestinationType::Fixture => {
+                for dest_id in &circuit.destination_ids {
+                    if let Some(f) = project.fixtures.iter().find(|f| &f.id == dest_id) {
+                        fixtures.push(f.clone());
+                    }
+                }
+            }
+        }
+    }
+    Ok(PanelDirectChildren { panels, fixtures })
 }
