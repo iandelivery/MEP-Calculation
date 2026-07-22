@@ -28,3 +28,13 @@ impl SurgeProtector {
         Ok(())
     }
 }
+
+impl Default for SurgeProtector {
+    fn default() -> Self {
+        Self {
+            is_present: false,
+            pole_count: None,
+            voltage_protection_level: None,
+        }
+    }
+}

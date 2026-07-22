@@ -19,3 +19,16 @@ pub struct WiringSpec {
     /// 敷设方式 2
     pub installation_type_2: Option<WiringInstallationType>,
 }
+
+impl Default for WiringSpec {
+    fn default() -> Self {
+        Self {
+            wire_type_id: String::new(),
+            raceway_type: RacewayType::Conduit,
+            conduit_type_id: None,
+            cable_tray_type_id: None,
+            installation_type_1: WiringInstallationType::Ab,
+            installation_type_2: None,
+        }
+    }
+}

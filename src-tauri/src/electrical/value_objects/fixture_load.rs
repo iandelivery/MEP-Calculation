@@ -28,3 +28,13 @@ impl FixtureLoad {
         self.pj() / self.cosphi
     }
 }
+
+impl Default for FixtureLoad {
+    fn default() -> Self {
+        Self {
+            kx: 0.8,
+            pe: 0.0,
+            cosphi: 0.9,
+        }
+    }
+}
