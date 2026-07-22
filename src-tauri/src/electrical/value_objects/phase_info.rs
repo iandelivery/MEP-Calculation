@@ -46,3 +46,13 @@ impl PhaseInfo {
         }
     }
 }
+
+impl Default for PhaseInfo {
+    fn default() -> Self {
+        Self {
+            voltage: Voltage::V380,
+            phase: Phase::Three,
+            phase_distribution_mode: PhaseDistributionMode::Auto,
+        }
+    }
+}

@@ -1959,6 +1959,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-opener",
  "thiserror 2.0.18",
+ "uuid",
 ]
 
 [[package]]

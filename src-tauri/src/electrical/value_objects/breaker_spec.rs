@@ -13,3 +13,16 @@ pub struct BreakerSpec {
     pub has_thermal_relay: bool,
     pub has_fuse: bool,
 }
+
+impl Default for BreakerSpec {
+    fn default() -> Self {
+        Self {
+            circuit_switch_type: CircuitBreakerType::Breaker,
+            has_meter: false,
+            has_transformer: false,
+            has_contactor: false,
+            has_thermal_relay: false,
+            has_fuse: false,
+        }
+    }
+}

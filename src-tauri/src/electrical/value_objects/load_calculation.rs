@@ -44,3 +44,17 @@ impl LoadCalculation {
         (self.sj_calculated() / (3.0_f64.sqrt() * voltage)) * 1000.0
     }
 }
+
+impl Default for LoadCalculation {
+    fn default() -> Self {
+        Self {
+            kx_manual: None,
+            cosphi_manual: None,
+            pe_manual: None,
+            kx_calculated: 0.0,
+            cosphi_calculated: 0.0,
+            pe_calculated: 0.0,
+            rating_coefficient: RatingCoefficient::Common,
+        }
+    }
+}
