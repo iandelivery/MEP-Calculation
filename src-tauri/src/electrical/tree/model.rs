@@ -263,3 +263,19 @@ pub struct PhaseBalance {
     /// Number of circuits contributing to the totals.
     pub circuit_count: usize,
 }
+
+// ── Clone DTOs ───────────────────────────────────────────────────────
+
+/// Request payload for cloning a subtree (deep copy with new UUIDs).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CloneSubtreeRequest {
+    /// ID of the source subtree root (must be a Panel).
+    pub source_node_id: String,
+    /// Parent to attach the cloned subtree to.
+    pub new_parent_id: String,
+    /// Optional override for the new subtree root's name.
+    pub new_name: Option<String>,
+    /// Optional override for the new subtree root's mark.
+    pub new_mark: Option<String>,
+}
