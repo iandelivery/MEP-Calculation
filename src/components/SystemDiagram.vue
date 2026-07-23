@@ -3,12 +3,17 @@ import { computed, onMounted, ref, nextTick, markRaw } from 'vue';
 import { VueFlow, useVueFlow, type NodeTypesObject } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
 import { Controls } from '@vue-flow/controls';
+import { Zap } from 'lucide-vue-next';
 import { useTopologyStore } from '../stores/topology';
 import ElectricalNode from './ElectricalNode.vue';
 
 const topologyStore = useTopologyStore();
 const containerRef = ref<HTMLElement | null>(null);
 const { fitView, setCenter, onNodeClick, onNodeDoubleClick, onNodeDragStop } = useVueFlow();
+
+function handleAddTransformer() {
+  topologyStore.addTransformer();
+}
 
 const nodeTypes: NodeTypesObject = {
   electrical: markRaw(ElectricalNode) as any,
@@ -101,19 +106,31 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="w-full h-full min-h-[500px]">
-    <VueFlow
-      :nodes="nodes"
-      :edges="edges"
-      :node-types="nodeTypes"
-      :default-zoom="1"
-      :min-zoom="0.2"
-      :max-zoom="3"
-      class="w-full h-full"
-    >
-      <Background pattern-color="#94a3b8" :gap="20" />
-      <Controls />
-    </VueFlow>
+  <div class="w-full h-full flex flex-col">
+    <div ref="containerRef" class="flex-1 min-h-[500px]">
+      <VueFlow
+        :nodes="nodes"
+        :edges="edges"
+        :node-types="nodeTypes"
+        :default-zoom="1"
+        :min-zoom="0.2"
+        :max-zoom="3"
+        class="w-full h-full"
+      >
+        <Background pattern-color="#94a3b8" :gap="20" />
+        <Controls />
+      </VueFlow>
+    </div>
+    
+    <div class="h-12 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center gap-4 px-4">
+      <button
+        @click="handleAddTransformer"
+        class="flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg transition-colors duration-150 text-sm font-medium"
+      >
+        <Zap class="w-4 h-4" />
+        添加变压器
+      </button>
+    </div>
   </div>
 </template>
 

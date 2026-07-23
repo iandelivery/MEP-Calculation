@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { AlertTriangle, Zap, CircleDot, Server, Cpu, Lightbulb, Link } from 'lucide-vue-next';
+import { AlertTriangle, Zap, CircleDot, Server, Cpu, Lightbulb, Link, Pencil } from 'lucide-vue-next';
 import { useTopologyStore } from '../stores/topology';
 import type { PowerNode } from '../types';
 
@@ -8,6 +8,31 @@ const store = useTopologyStore();
 
 const node = computed(() => store.selectedNode);
 const result = computed(() => store.selectedNodeResult);
+
+const isEditingName = ref(false);
+const editNameValue = ref('');
+
+function startEditName() {
+  if (!node.value || isShadowMode.value) return;
+  isEditingName.value = true;
+  editNameValue.value = node.value.name;
+  setTimeout(() => {
+    const input = document.querySelector('.edit-name-input') as HTMLInputElement;
+    input?.focus();
+    input?.select();
+  }, 50);
+}
+
+function commitEditName() {
+  if (editNameValue.value.trim() && store.selectedNodeId) {
+    store.renameNode(store.selectedNodeId, editNameValue.value.trim());
+  }
+  isEditingName.value = false;
+}
+
+function cancelEditName() {
+  isEditingName.value = false;
+}
 
 const isShadowMode = computed(() => {
   const selectedId = store.selectedNodeId;
@@ -96,8 +121,29 @@ function handleFireLoadChange(event: Event) {
     <template v-else>
       <div class="p-4 border-b border-slate-100 dark:border-slate-700 transition-colors duration-300">
         <div class="flex items-start justify-between mb-3">
-          <div>
-            <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-base">{{ node.name }}</h3>
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <template v-if="isEditingName">
+                <input
+                  v-model="editNameValue"
+                  class="edit-name-input flex-1 px-2 py-1 border border-blue-300 rounded-md text-sm font-semibold bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  @keydown.enter="commitEditName"
+                  @keydown.escape="cancelEditName"
+                  @blur="commitEditName"
+                />
+              </template>
+              <template v-else>
+                <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-base flex-1">{{ node.name }}</h3>
+                <button
+                  v-if="!isShadowMode"
+                  class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-500 transition-colors"
+                  @click="startEditName"
+                  title="重命名"
+                >
+                  <Pencil class="w-3.5 h-3.5" />
+                </button>
+              </template>
+            </div>
             <div class="flex items-center gap-2 mt-1.5">
               <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium" :class="[nodeTypeLabel.bg, nodeTypeLabel.color]">
                 <component :is="nodeTypeLabel.icon" class="w-3.5 h-3.5" />

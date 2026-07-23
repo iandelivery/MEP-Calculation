@@ -288,6 +288,108 @@ export const useTopologyStore = defineStore('topology', () => {
     delete nodes.value[id];
   }
 
+  function renameNode(id: string, newName: string) {
+    if (nodes.value[id]) {
+      nodes.value[id].name = newName;
+    }
+  }
+
+  function getAllDescendants(parentId: string): string[] {
+    const descendants: string[] = [];
+    const queue: string[] = [parentId];
+    
+    while (queue.length > 0) {
+      const currentId = queue.shift()!;
+      if (currentId !== parentId) {
+        descendants.push(currentId);
+      }
+      const children = Object.values(nodes.value)
+        .filter((node) => node.parentId === currentId)
+        .map((node) => node.id);
+      queue.push(...children);
+    }
+    
+    return descendants;
+  }
+
+  function copySubtree(parentId: string) {
+    const parentNode = nodes.value[parentId];
+    if (!parentNode) return;
+
+    const descendants = getAllDescendants(parentId);
+    const allNodes = [parentId, ...descendants];
+    
+    const offsetX = (Math.random() - 0.5) * 150;
+    const offsetY = (Math.random() - 0.5) * 150;
+    const timestamp = Date.now();
+    const idMap: Record<string, string> = {};
+    
+    allNodes.forEach((nodeId) => {
+      const node = nodes.value[nodeId];
+      const newId = `${nodeId}-copy-${timestamp}`;
+      idMap[nodeId] = newId;
+      
+      let newParentId = node.parentId;
+      if (newParentId && idMap[newParentId]) {
+        newParentId = idMap[newParentId];
+      }
+      
+      nodes.value[newId] = {
+        ...node,
+        id: newId,
+        name: `${node.name} (副本)`,
+        parentId: newParentId,
+        x: node.x + offsetX,
+        y: node.y + offsetY,
+      };
+    });
+  }
+
+  function deleteSubtree(parentId: string) {
+    const descendants = getAllDescendants(parentId);
+    const allNodes = [parentId, ...descendants];
+    
+    allNodes.forEach((nodeId) => {
+      delete nodes.value[nodeId];
+    });
+    
+    if (parentId === selectedNodeId.value) {
+      selectedNodeId.value = null;
+    }
+  }
+
+  function addTransformer() {
+    const transformerCount = Object.values(nodes.value).filter((node) => node.nodeType === 'TRANSFORMER').length + 1;
+    const newId = `T${transformerCount}`;
+    
+    nodes.value[newId] = {
+      id: newId,
+      name: `${transformerCount}#变压器 1000kVA`,
+      nodeType: 'TRANSFORMER',
+      parentId: null,
+      pe: 1000,
+      kx: 1.0,
+      cosPhi: 0.9,
+      isFireLoad: false,
+      x: 400,
+      y: 30 + (transformerCount - 1) * 350,
+    };
+
+    const busId = `BUS${transformerCount}`;
+    nodes.value[busId] = {
+      id: busId,
+      name: `${transformerCount}#低压母线`,
+      nodeType: 'BUS_BAR',
+      parentId: newId,
+      pe: 800,
+      kx: 0.8,
+      cosPhi: 0.85,
+      isFireLoad: false,
+      x: 400,
+      y: 100 + (transformerCount - 1) * 350,
+    };
+  }
+
   return {
     nodes,
     selectedNodeId,
@@ -302,5 +404,9 @@ export const useTopologyStore = defineStore('topology', () => {
     exportReport,
     addNode,
     deleteNode,
+    renameNode,
+    copySubtree,
+    deleteSubtree,
+    addTransformer,
   };
 });
