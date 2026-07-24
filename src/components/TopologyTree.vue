@@ -64,10 +64,7 @@ function handleAddNode(key: string) {
 
 function handleDeleteNode(key: string) {
   const actualId = key.replace('-shadow', '');
-  if (actualId === 'T1' || actualId === 'T2') {
-    return;
-  }
-  store.deleteNode(actualId);
+  store.deleteSubtree(actualId);
 }
 
 function expandParentNodes(nodeId: string) {

@@ -13,7 +13,7 @@ const mockNodes: Record<string, PowerNode> = {
     cosPhi: 0.9,
     isFireLoad: false,
     x: 400,
-    y: 30,
+    y: 40,
   },
   'T2': {
     id: 'T2',
@@ -37,7 +37,7 @@ const mockNodes: Record<string, PowerNode> = {
     cosPhi: 0.85,
     isFireLoad: false,
     x: 400,
-    y: 100,
+    y: 140,
   },
   'BUS2': {
     id: 'BUS2',
@@ -49,7 +49,7 @@ const mockNodes: Record<string, PowerNode> = {
     cosPhi: 0.85,
     isFireLoad: false,
     x: 400,
-    y: 450,
+    y: 480,
   },
   'AP-1': {
     id: 'AP-1',
@@ -60,8 +60,8 @@ const mockNodes: Record<string, PowerNode> = {
     kx: 0.7,
     cosPhi: 0.85,
     isFireLoad: false,
-    x: 150,
-    y: 100,
+    x: 160,
+    y: 140,
   },
   'AP-2': {
     id: 'AP-2',
@@ -72,8 +72,8 @@ const mockNodes: Record<string, PowerNode> = {
     kx: 0.65,
     cosPhi: 0.8,
     isFireLoad: false,
-    x: 650,
-    y: 100,
+    x: 640,
+    y: 140,
   },
   'AP-3': {
     id: 'AP-3',
@@ -87,7 +87,7 @@ const mockNodes: Record<string, PowerNode> = {
     cosPhi: 0.85,
     isFireLoad: true,
     x: 400,
-    y: 250,
+    y: 280,
   },
   'AP-4': {
     id: 'AP-4',
@@ -98,8 +98,8 @@ const mockNodes: Record<string, PowerNode> = {
     kx: 0.6,
     cosPhi: 0.75,
     isFireLoad: false,
-    x: 150,
-    y: 450,
+    x: 160,
+    y: 480,
   },
   'AP-5': {
     id: 'AP-5',
@@ -110,8 +110,8 @@ const mockNodes: Record<string, PowerNode> = {
     kx: 0.8,
     cosPhi: 0.85,
     isFireLoad: true,
-    x: 650,
-    y: 450,
+    x: 640,
+    y: 480,
   },
   'LOAD-1': {
     id: 'LOAD-1',
@@ -122,8 +122,8 @@ const mockNodes: Record<string, PowerNode> = {
     kx: 0.8,
     cosPhi: 0.9,
     isFireLoad: false,
-    x: 30,
-    y: 70,
+    x: 20,
+    y: 100,
   },
   'LOAD-2': {
     id: 'LOAD-2',
@@ -134,8 +134,8 @@ const mockNodes: Record<string, PowerNode> = {
     kx: 0.5,
     cosPhi: 0.8,
     isFireLoad: false,
-    x: 30,
-    y: 130,
+    x: 20,
+    y: 180,
   },
 };
 
@@ -312,6 +312,35 @@ export const useTopologyStore = defineStore('topology', () => {
     return descendants;
   }
 
+  function findNonOverlappingPosition(baseX: number, baseY: number, offsetIndex: number = 0): { x: number; y: number } {
+    const NODE_SIZE = 100;
+    const SEARCH_STEP = 80;
+    const MAX_ATTEMPTS = 20;
+    
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      const angle = (offsetIndex * 60 + attempt * 45) * (Math.PI / 180);
+      const distance = SEARCH_STEP * (offsetIndex + 1) + attempt * 30;
+      const candidateX = baseX + Math.cos(angle) * distance;
+      const candidateY = baseY + Math.sin(angle) * distance;
+      
+      let overlaps = false;
+      for (const existingNode of Object.values(nodes.value)) {
+        const dx = Math.abs(existingNode.x - candidateX);
+        const dy = Math.abs(existingNode.y - candidateY);
+        if (dx < NODE_SIZE && dy < NODE_SIZE) {
+          overlaps = true;
+          break;
+        }
+      }
+      
+      if (!overlaps) {
+        return { x: candidateX, y: candidateY };
+      }
+    }
+    
+    return { x: baseX + 200 + offsetIndex * 100, y: baseY + 100 + offsetIndex * 80 };
+  }
+
   function copySubtree(parentId: string) {
     const parentNode = nodes.value[parentId];
     if (!parentNode) return;
@@ -319,8 +348,9 @@ export const useTopologyStore = defineStore('topology', () => {
     const descendants = getAllDescendants(parentId);
     const allNodes = [parentId, ...descendants];
     
-    const offsetX = (Math.random() - 0.5) * 150;
-    const offsetY = (Math.random() - 0.5) * 150;
+    const baseOffset = findNonOverlappingPosition(parentNode.x, parentNode.y, 0);
+    const offsetX = baseOffset.x - parentNode.x;
+    const offsetY = baseOffset.y - parentNode.y;
     const timestamp = Date.now();
     const idMap: Record<string, string> = {};
     
@@ -362,6 +392,8 @@ export const useTopologyStore = defineStore('topology', () => {
     const transformerCount = Object.values(nodes.value).filter((node) => node.nodeType === 'TRANSFORMER').length + 1;
     const newId = `T${transformerCount}`;
     
+    const basePos = findNonOverlappingPosition(400, 30 + (transformerCount - 1) * 350, transformerCount - 1);
+    
     nodes.value[newId] = {
       id: newId,
       name: `${transformerCount}#变压器 1000kVA`,
@@ -371,8 +403,8 @@ export const useTopologyStore = defineStore('topology', () => {
       kx: 1.0,
       cosPhi: 0.9,
       isFireLoad: false,
-      x: 400,
-      y: 30 + (transformerCount - 1) * 350,
+      x: basePos.x,
+      y: basePos.y,
     };
 
     const busId = `BUS${transformerCount}`;
@@ -385,8 +417,8 @@ export const useTopologyStore = defineStore('topology', () => {
       kx: 0.8,
       cosPhi: 0.85,
       isFireLoad: false,
-      x: 400,
-      y: 100 + (transformerCount - 1) * 350,
+      x: basePos.x,
+      y: basePos.y + 100,
     };
   }
 
