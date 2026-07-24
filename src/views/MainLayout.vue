@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, nextTick } from 'vue';
-import { Database, PlayCircle, Download, ChevronRight, FileText, Network, Moon, Sun } from 'lucide-vue-next';
+import { Database, PlayCircle, Download, ChevronRight, ChevronLeft, FileText, Network, Moon, Sun } from 'lucide-vue-next';
 import { useTopologyStore } from '../stores/topology';
 import { useColorModeStore } from '../stores/colorMode';
 import TopologyTree from '../components/TopologyTree.vue';
@@ -12,6 +12,8 @@ const store = useTopologyStore();
 const colorModeStore = useColorModeStore();
 const mainContentRef = ref<HTMLElement | null>(null);
 const activeTab = ref<'diagram' | 'report'>('diagram');
+const leftPanelCollapsed = ref(false);
+const rightPanelCollapsed = ref(false);
 
 const projectName = '民用建筑电气负荷计算软件';
 
@@ -115,9 +117,24 @@ onMounted(() => {
     </header>
 
     <div class="flex-1 flex overflow-hidden min-h-0">
-      <aside class="w-[280px] bg-white dark:bg-slate-800 border-r border-slate-100 dark:border-slate-700 flex-shrink-0 overflow-hidden transition-colors duration-300">
-        <TopologyTree />
-      </aside>
+      <div class="relative">
+        <aside
+          class="bg-white dark:bg-slate-800 border-r border-slate-100 dark:border-slate-700 flex-shrink-0 overflow-hidden transition-all duration-300"
+          :class="leftPanelCollapsed ? 'w-0' : 'w-[280px]'"
+        >
+          <TopologyTree v-show="!leftPanelCollapsed" />
+        </aside>
+        
+        <button
+          class="absolute top-1/2 -translate-y-1/2 translate-x-full z-10 flex items-center justify-center w-6 h-10 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-r-lg shadow-sm flex-shrink-0 transition-all duration-150 border border-l-0 border-slate-200 dark:border-slate-600 hover:shadow-md"
+          :style="{ left: leftPanelCollapsed ? '0px' : 'calc(280px - 24px)' }"
+          @click="leftPanelCollapsed = !leftPanelCollapsed"
+          :title="leftPanelCollapsed ? '展开左侧面板' : '收起左侧面板'"
+        >
+          <ChevronRight v-if="leftPanelCollapsed" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <ChevronLeft v-else class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+        </button>
+      </div>
 
       <main ref="mainContentRef" class="flex-1 flex flex-col overflow-hidden">
         <div class="flex border-b border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 transition-colors duration-300">
@@ -161,9 +178,24 @@ onMounted(() => {
         </div>
       </main>
 
-      <aside class="w-[320px] flex-shrink-0 overflow-hidden">
-        <ElectricalPropertyPanel />
-      </aside>
+      <div class="relative">
+        <aside
+          class="flex-shrink-0 overflow-hidden transition-all duration-300"
+          :class="rightPanelCollapsed ? 'w-0' : 'w-[320px]'"
+        >
+          <ElectricalPropertyPanel v-show="!rightPanelCollapsed" />
+        </aside>
+        
+        <button
+          class="absolute top-1/2 -translate-y-1/2 -translate-x-full z-10 flex items-center justify-center w-6 h-10 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-l-lg shadow-sm flex-shrink-0 transition-all duration-150 border border-r-0 border-slate-200 dark:border-slate-600 hover:shadow-md"
+          :style="{ right: rightPanelCollapsed ? '0px' : 'calc(320px - 24px)' }"
+          @click="rightPanelCollapsed = !rightPanelCollapsed"
+          :title="rightPanelCollapsed ? '展开右侧面板' : '收起右侧面板'"
+        >
+          <ChevronLeft v-if="rightPanelCollapsed" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <ChevronRight v-else class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+        </button>
+      </div>
     </div>
   </div>
 </template>
