@@ -8,13 +8,6 @@
             "userAssignable": false
         },
         {
-            "id": "08b53406-3da1-48c6-a301-93a09417710f",
-            "name": "Power Secured",
-            "loadGrade": "Secured",
-            "isSystemDefined": true,
-            "userAssignable": false
-        },
-        {
             "id": "74c7d122-ebee-4021-b6f0-eef2de0882ea",
             "name": "Power Fire",
             "loadGrade": "Fire",
@@ -32,6 +25,13 @@
             "id": "9521e49f-f2aa-4cea-8d22-1de83b17c6b7",
             "name": "Socket",
             "loadGrade": "Common",
+            "isSystemDefined": true,
+            "userAssignable": true
+        },
+        {
+            "id": "86ea383b-d94e-4035-bba2-be2c34780537",
+            "name": "Elevator",
+            "loadGrade": "Secure",
             "isSystemDefined": true,
             "userAssignable": true
         }

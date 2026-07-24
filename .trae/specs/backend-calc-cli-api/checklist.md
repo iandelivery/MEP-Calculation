@@ -1,0 +1,27 @@
+# Checklist
+
+- [x] `tables` module embeds `rating.json` + `wire-size-calculation.json` via `include_str!` + `LazyLock`
+- [x] `build.rs` validates both table JSON files at compile time (parse failure fails the build)
+- [x] `wire-size-calculation.json` uses camelCase object keys, aligned with `#[serde(rename_all = "camelCase")]`
+- [x] `rating_lookup(current)` returns the entry where `low < current <= up`; `frame` may be `null`
+- [x] `wire_size_lookup(mode, mcbRating)` returns first entry with `mcbRating >= value`
+- [x] `Project` schema has `schemaVersion` (semver) + flat arrays `loadClassifications`/`panels`/`fixtures`/`circuits`, no nested parent-child trees
+- [x] `new`/`open`/`save`/`save_as`/`close` implemented; save→open round-trips structurally
+- [x] `open` validates `schemaVersion`; unsupported version returns migration `Err`
+- [x] DAG cycle detection runs on `open`; cyclic graph returns `Err` (no `panic!`)
+- [x] `CalcLoadClassificationVo` defined with `calcType: LoadCalculationType`
+- [x] `resolve_calc_load_class` implements scratch logic (fixture→largest pe; PDB→fire-if-any-else-common)
+- [x] `calc_panel` aggregates downstream into `LoadCalculation` and respects `is_manual_override`
+- [x] `select_wire_size` / `select_rating` delegate to `tables`
+- [x] `mep-cli` binary builds with `--no-default-features` (no tauri dependency)
+- [x] CLI speaks ndjson: request `{id,method,params}` → response `{id,result}` or `{id,error:{code,message}}`
+- [x] CLI handles `methodNotFound` and malformed-JSON without crashing
+- [x] Tauri commands registered in `lib.rs` `invoke_handler`: project + calc + select commands
+- [x] In-memory `Project` state managed via Tauri `State` (`Mutex<Option<Project>>`)
+- [x] All IPC structs use `#[serde(rename_all = "camelCase")]`; command arg keys are camelCase
+- [x] `tauri` is an optional default feature; `commands` + `run()` gated by `#[cfg(feature = "tauri")]`
+- [x] `build.rs` gates `tauri_build::build()` behind the `tauri` feature; table validation always runs
+- [x] No `panic!` in new code paths — boundary errors return `Result::Err`
+- [x] Unit tests exist for: rating lookup, wire-size lookup, cycle detection, calc-load-class resolver
+- [x] CLI integration test covers open + calc.panel round-trip
+- [x] Sample project file committed under `tests/fixtures/`
