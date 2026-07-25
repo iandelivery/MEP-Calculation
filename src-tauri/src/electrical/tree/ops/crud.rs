@@ -11,12 +11,21 @@ use crate::electrical::value_objects::{
     FixtureLoad, LoadCalculation, PhaseInfo, Rating, SurgeProtector,
 };
 
-use super::helpers::{default_circuit, is_valid_fixture_parent, is_valid_panel_parent, new_id, node_exists};
+use super::helpers::{default_circuit, is_valid_fixture_parent, is_valid_panel_parent, new_id, node_exists, node_type_str};
 use crate::electrical::tree::model::{CreateNodeRequest, NodeData, NodeType, PatchNode};
 use crate::electrical::tree::error::TreeError;
 
 /// Create a new node and (for Panel/Fixture) a Circuit edge connecting it to
 /// its parent. Returns the new node's ID.
+///
+/// # Errors
+///
+/// - [`TreeError::TransformerCannotHaveParent`] — `nodeType == transformer`
+///   but `parentId` is `Some`.
+/// - [`TreeError::ParentNotFound`] — `parentId` is missing or does not exist.
+/// - [`TreeError::FixtureParentMustBePanel`] — `nodeType == fixture` but the
+///   parent is not a Panel.
+/// - [`TreeError::DagValidation`] — the resulting graph has a cycle.
 pub fn create_node(project: &mut Project, req: CreateNodeRequest) -> Result<String, TreeError> {
     let id = new_id();
     match req.node_type {
@@ -83,6 +92,11 @@ pub fn create_node(project: &mut Project, req: CreateNodeRequest) -> Result<Stri
 }
 
 /// Return the full entity data for `node_id`.
+///
+/// # Errors
+///
+/// Returns [`TreeError::NodeNotFound`] when `node_id` does not match any
+/// Transformer, Panel, or Fixture.
 pub fn get_node(project: &Project, node_id: &str) -> Result<NodeData, TreeError> {
     if let Some(t) = project.transformers.iter().find(|t| t.id == node_id) {
         return Ok(NodeData::Transformer { data: t.clone() });
@@ -98,8 +112,14 @@ pub fn get_node(project: &Project, node_id: &str) -> Result<NodeData, TreeError>
 
 /// Apply a [`PatchNode`] to the node identified by `node_id`.
 ///
-/// The patch variant must match the entity type; otherwise a
-/// [`TreeError::TypeMismatch`] is returned.
+/// Only `Some` fields are applied; `None` fields retain their original value.
+/// The patch variant must match the entity type.
+///
+/// # Errors
+///
+/// - [`TreeError::NodeNotFound`] — `node_id` does not exist.
+/// - [`TreeError::TypeMismatch`] — the patch variant does not match the
+///   node's actual type (e.g. `PatchNode::Panel` on a Fixture).
 pub fn update_node(
     project: &mut Project,
     node_id: &str,
@@ -126,7 +146,7 @@ pub fn update_node(
                 Some(NodeType::Panel) => {}
                 Some(other) => return Err(TreeError::TypeMismatch {
                     expected: "panel".into(),
-                    found: format!("{:?}", other).to_lowercase(),
+                    found: node_type_str(other).into(),
                 }),
                 None => return Err(TreeError::NodeNotFound(node_id.to_string())),
             }
@@ -152,7 +172,7 @@ pub fn update_node(
                 Some(NodeType::Fixture) => {}
                 Some(other) => return Err(TreeError::TypeMismatch {
                     expected: "fixture".into(),
-                    found: format!("{:?}", other).to_lowercase(),
+                    found: node_type_str(other).into(),
                 }),
                 None => return Err(TreeError::NodeNotFound(node_id.to_string())),
             }
@@ -193,6 +213,11 @@ pub(crate) fn collect_descendants(project: &Project, node_id: &str) -> HashSet<S
 }
 
 /// Cascade-delete `node_id` and all its descendants, including associated Circuits.
+///
+/// # Errors
+///
+/// - [`TreeError::NodeNotFound`] — `node_id` does not exist.
+/// - [`TreeError::DagValidation`] — the resulting graph is invalid.
 pub fn delete_node(project: &mut Project, node_id: &str) -> Result<(), TreeError> {
     if node_exists(project, node_id).is_none() {
         return Err(TreeError::NodeNotFound(node_id.to_string()));
@@ -210,6 +235,15 @@ pub fn delete_node(project: &mut Project, node_id: &str) -> Result<(), TreeError
 }
 
 /// Move `node_id` to a new parent `new_parent_id` by updating its Circuit edge.
+///
+/// # Errors
+///
+/// - [`TreeError::NodeNotFound`] — `node_id` does not exist or has no Circuit.
+/// - [`TreeError::TransformerCannotHaveParent`] — `node_id` is a Transformer.
+/// - [`TreeError::ParentNotFound`] — `new_parent_id` is not a valid Panel parent.
+/// - [`TreeError::FixtureParentMustBePanel`] — moving a Fixture to a non-Panel.
+/// - [`TreeError::CycleDetected`] — `new_parent_id` is a descendant of `node_id`.
+/// - [`TreeError::DagValidation`] — the resulting graph is invalid.
 pub fn move_node(
     project: &mut Project,
     node_id: &str,
@@ -244,7 +278,7 @@ pub fn move_node(
     let circuit = project
         .circuits
         .iter_mut()
-        .find(|c| c.destination_ids.contains(&node_id.to_string()))
+        .find(|c| c.destination_ids.iter().any(|d| d == node_id))
         .ok_or_else(|| TreeError::NodeNotFound(node_id.to_string()))?;
     circuit.source_panel_id = new_parent_id.to_string();
 
@@ -255,7 +289,13 @@ pub fn move_node(
 /// Reorder the children of `parent_id` to match `ordered_ids`.
 ///
 /// This reorders the `project.circuits` array so that `build_tree` produces
-/// children in the specified order.
+/// children in the specified order. Each parent circuit's `destination_ids`
+/// are also sorted to match.
+///
+/// # Errors
+///
+/// Returns [`TreeError::ReorderMismatch`] when `ordered_ids` does not contain
+/// exactly the same set of child IDs as the current children of `parent_id`.
 pub fn reorder_children(
     project: &mut Project,
     parent_id: &str,
@@ -280,41 +320,47 @@ pub fn reorder_children(
         .map(|(i, id)| (id.as_str(), i))
         .collect();
 
-    let mut parent_circuits: Vec<(usize, Circuit)> = project
-        .circuits
-        .iter()
-        .enumerate()
-        .filter(|(_, c)| c.source_panel_id == parent_id)
-        .map(|(i, c)| (i, c.clone()))
-        .collect();
+    let sort_key = |id: &str| -> usize {
+        order_map.get(id).copied().unwrap_or(usize::MAX)
+    };
 
-    parent_circuits.sort_by_key(|(_, c)| {
+    // Sort destination_ids in place on the actual circuits.
+    for circuit in project.circuits.iter_mut() {
+        if circuit.source_panel_id == parent_id {
+            circuit.destination_ids.sort_by_key(|id| sort_key(id));
+        }
+    }
+
+    // Take all circuits out (zero-copy move) and partition into slots,
+    // leaving holes where parent circuits were.
+    let all = std::mem::take(&mut project.circuits);
+    let mut slots: Vec<Option<Circuit>> = all.into_iter().map(Some).collect();
+    let mut parent_circuits: Vec<Circuit> = Vec::new();
+
+    for slot in slots.iter_mut() {
+        if let Some(circuit) = slot {
+            if circuit.source_panel_id == parent_id {
+                parent_circuits.push(slot.take().expect("slot is Some"));
+            }
+        }
+    }
+
+    // Sort parent circuits by their first (already-sorted) destination_id.
+    parent_circuits.sort_by_key(|c| {
         c.destination_ids
             .first()
-            .and_then(|id| order_map.get(id.as_str()))
-            .copied()
+            .map(|id| sort_key(id))
             .unwrap_or(usize::MAX)
     });
 
-    for (_, circuit) in &mut parent_circuits {
-        circuit.destination_ids.sort_by_key(|id| {
-            order_map.get(id.as_str()).copied().unwrap_or(usize::MAX)
-        });
-    }
-
-    let mut new_circuits = Vec::with_capacity(project.circuits.len());
-    let mut parent_idx = 0;
-    for circuit in project.circuits.iter() {
-        if circuit.source_panel_id == parent_id {
-            if parent_idx < parent_circuits.len() {
-                new_circuits.push(parent_circuits[parent_idx].1.clone());
-                parent_idx += 1;
-            }
-        } else {
-            new_circuits.push(circuit.clone());
+    // Put sorted parent circuits back into the holes.
+    let mut parent_iter = parent_circuits.into_iter();
+    for slot in slots.iter_mut() {
+        if slot.is_none() {
+            *slot = parent_iter.next();
         }
     }
-    project.circuits = new_circuits;
 
+    project.circuits = slots.into_iter().flatten().collect();
     Ok(())
 }

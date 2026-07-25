@@ -39,6 +39,15 @@ pub(crate) fn is_valid_fixture_parent(project: &Project, parent_id: &str) -> boo
     project.panels.iter().any(|p| p.id == parent_id)
 }
 
+/// Return the lowercase serde name of a [`NodeType`] for error messages.
+pub(crate) fn node_type_str(t: NodeType) -> &'static str {
+    match t {
+        NodeType::Transformer => "transformer",
+        NodeType::Panel => "panel",
+        NodeType::Fixture => "fixture",
+    }
+}
+
 /// Create a default Circuit edge connecting `parent_id` to `child_id`.
 pub(crate) fn default_circuit(parent_id: &str, child_id: &str, dest_type: CircuitDestinationType) -> Circuit {
     let sld_type = match dest_type {

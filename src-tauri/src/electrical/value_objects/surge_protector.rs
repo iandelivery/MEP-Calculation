@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// 电涌保护器值对象
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct SurgeProtector {
     /// 是否设置
@@ -29,12 +29,4 @@ impl SurgeProtector {
     }
 }
 
-impl Default for SurgeProtector {
-    fn default() -> Self {
-        Self {
-            is_present: false,
-            pole_count: None,
-            voltage_protection_level: None,
-        }
-    }
-}
+

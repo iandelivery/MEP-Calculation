@@ -9,6 +9,9 @@
       "userAssignable": true
     }
   ],
+  "wireTypes": [],
+  "conduitTypes": [],
+  "cableTrayTypes": [],
   "transformers": [],
   "panels": [
     {

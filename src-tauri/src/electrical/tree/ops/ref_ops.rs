@@ -78,10 +78,8 @@ pub fn update_ref(
                 .iter_mut()
                 .find(|r| r.id == ref_id)
                 .ok_or_else(|| TreeError::RefNotFound(ref_id.to_string()))?;
-            if lc.is_system_defined {
-                if name.is_some() || load_grade.is_some() {
-                    return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
-                }
+            if lc.is_system_defined && (name.is_some() || load_grade.is_some()) {
+                return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
             }
             if let Some(v) = name { lc.name = v; }
             if let Some(v) = load_grade { lc.load_grade = v; }
@@ -92,10 +90,10 @@ pub fn update_ref(
                 .iter_mut()
                 .find(|r| r.id == ref_id)
                 .ok_or_else(|| TreeError::RefNotFound(ref_id.to_string()))?;
-            if wt.is_system_defined {
-                if name.is_some() || insulation.is_some() || wire_size_calculation.is_some() {
-                    return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
-                }
+            if wt.is_system_defined
+                && (name.is_some() || insulation.is_some() || wire_size_calculation.is_some())
+            {
+                return Err(TreeError::SystemDefinedProtected(ref_id.to_string()));
             }
             if let Some(v) = name { wt.name = v; }
             if let Some(v) = insulation { wt.insulation = v; }
