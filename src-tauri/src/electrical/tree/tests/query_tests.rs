@@ -181,7 +181,7 @@ fn get_refs_by_type_returns_load_classifications() {
     let items = get_refs_by_type(&proj, RefType::LoadClassification);
     assert_eq!(items.len(), 2);
     assert_eq!(items[0].id, "lc2");
-    assert_eq!(items[0].is_system_defined, true);
+    assert!(items[0].is_system_defined);
     assert_eq!(items[0].load_grade, Some(LoadGrade::Fire));
     assert_eq!(items[1].id, "lc1");
     assert_eq!(items[1].user_assignable, Some(true));
