@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Cpu, Zap, CircleDot, Server, Lightbulb, Link } from 'lucide-vue-next';
+import { Zap, Server, Lightbulb, Link } from 'lucide-vue-next';
 import type { NodeType } from '../types';
 
 const props = defineProps<{
@@ -16,33 +16,25 @@ const props = defineProps<{
 
 const nodeIcon = computed(() => {
   switch (props.data.nodeType) {
-    case 'TRANSFORMER':
+    case 'transformer':
       return Zap;
-    case 'BUS_BAR':
-      return CircleDot;
-    case 'PDB_SINGLE':
+    case 'panel':
       return Server;
-    case 'PDB_DOUBLE':
-      return Cpu;
-    case 'LOAD':
+    case 'fixture':
       return Lightbulb;
     default:
-      return Cpu;
+      return Server;
   }
 });
 
 const nodeColor = computed(() => {
   switch (props.data.nodeType) {
-    case 'TRANSFORMER':
-      return { bg: 'bg-indigo-50 dark:bg-indigo-900/40', border: 'border-indigo-200 dark:border-indigo-700', icon: 'text-indigo-500', badge: 'bg-indigo-100 dark:bg-indigo-800/50 text-indigo-600 dark:text-indigo-400' };
-    case 'BUS_BAR':
-      return { bg: 'bg-green-50 dark:bg-green-900/40', border: 'border-green-200 dark:border-green-700', icon: 'text-green-500', badge: 'bg-green-100 dark:bg-green-800/50 text-green-600 dark:text-green-400' };
-    case 'PDB_SINGLE':
-      return { bg: 'bg-blue-50 dark:bg-blue-900/40', border: 'border-blue-200 dark:border-blue-700', icon: 'text-blue-500', badge: 'bg-blue-100 dark:bg-blue-800/50 text-blue-600 dark:text-blue-400' };
-    case 'PDB_DOUBLE':
-      return { bg: 'bg-amber-50 dark:bg-amber-900/40', border: 'border-amber-200 dark:border-amber-700', icon: 'text-amber-500', badge: 'bg-amber-100 dark:bg-amber-800/50 text-amber-600 dark:text-amber-400' };
-    case 'LOAD':
-      return { bg: 'bg-purple-50 dark:bg-purple-900/40', border: 'border-purple-200 dark:border-purple-700', icon: 'text-purple-500', badge: 'bg-purple-100 dark:bg-purple-800/50 text-purple-600 dark:text-purple-400' };
+    case 'transformer':
+      return { bg: 'bg-amber-50 dark:bg-amber-900/30', border: 'border-amber-200 dark:border-amber-700', icon: 'text-amber-500', badge: 'bg-amber-100 dark:bg-amber-800/50 text-amber-600 dark:text-amber-400' };
+    case 'panel':
+      return { bg: 'bg-blue-50 dark:bg-blue-900/30', border: 'border-blue-200 dark:border-blue-700', icon: 'text-blue-500', badge: 'bg-blue-100 dark:bg-blue-800/50 text-blue-600 dark:text-blue-400' };
+    case 'fixture':
+      return { bg: 'bg-emerald-50 dark:bg-emerald-900/30', border: 'border-emerald-200 dark:border-emerald-700', icon: 'text-emerald-500', badge: 'bg-emerald-100 dark:bg-emerald-800/50 text-emerald-600 dark:text-emerald-400' };
     default:
       return { bg: 'bg-gray-50 dark:bg-gray-800', border: 'border-gray-200 dark:border-gray-700', icon: 'text-gray-500', badge: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400' };
   }
@@ -51,15 +43,13 @@ const nodeColor = computed(() => {
 const selectedStyle = computed(() => {
   const baseColors = nodeColor.value;
   const colorMap: Record<string, { border: string; shadow: string; glow: string }> = {
-    'TRANSFORMER': { border: 'border-indigo-500 ring-2 ring-indigo-500/40', shadow: 'shadow-xl shadow-indigo-500/40 dark:shadow-indigo-900/60', glow: 'bg-indigo-500/20' },
-    'BUS_BAR': { border: 'border-green-500 ring-2 ring-green-500/40', shadow: 'shadow-xl shadow-green-500/40 dark:shadow-green-900/60', glow: 'bg-green-500/20' },
-    'PDB_SINGLE': { border: 'border-blue-500 ring-2 ring-blue-500/40', shadow: 'shadow-xl shadow-blue-500/40 dark:shadow-blue-900/60', glow: 'bg-blue-500/20' },
-    'PDB_DOUBLE': { border: 'border-amber-500 ring-2 ring-amber-500/40', shadow: 'shadow-xl shadow-amber-500/40 dark:shadow-amber-900/60', glow: 'bg-amber-500/20' },
-    'LOAD': { border: 'border-purple-500 ring-2 ring-purple-500/40', shadow: 'shadow-xl shadow-purple-500/40 dark:shadow-purple-900/60', glow: 'bg-purple-500/20' },
+    'transformer': { border: 'border-amber-500 ring-2 ring-amber-500/40', shadow: 'shadow-xl shadow-amber-500/40 dark:shadow-amber-900/60', glow: 'bg-amber-500/20' },
+    'panel': { border: 'border-blue-500 ring-2 ring-blue-500/40', shadow: 'shadow-xl shadow-blue-500/40 dark:shadow-blue-900/60', glow: 'bg-blue-500/20' },
+    'fixture': { border: 'border-emerald-500 ring-2 ring-emerald-500/40', shadow: 'shadow-xl shadow-emerald-500/40 dark:shadow-emerald-900/60', glow: 'bg-emerald-500/20' },
   };
 
   if (props.data.isSelected) {
-    const colors = colorMap[props.data.nodeType] || colorMap['PDB_SINGLE'];
+    const colors = colorMap[props.data.nodeType] || colorMap['panel'];
     return {
       border: colors.border,
       shadow: colors.shadow,

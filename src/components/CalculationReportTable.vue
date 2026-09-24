@@ -14,16 +14,12 @@ const reportData = computed(() => {
 
 function getNodeTypeLabel(nodeType: NodeType): string {
   switch (nodeType) {
-    case 'TRANSFORMER':
+    case 'transformer':
       return '变压器';
-    case 'BUS_BAR':
-      return '母线';
-    case 'PDB_SINGLE':
-      return '单电源配电箱';
-    case 'PDB_DOUBLE':
-      return '双电源切换箱';
-    case 'LOAD':
-      return '用电负荷';
+    case 'panel':
+      return '配电箱';
+    case 'fixture':
+      return '用电设备';
     default:
       return '未知';
   }
@@ -31,16 +27,12 @@ function getNodeTypeLabel(nodeType: NodeType): string {
 
 function getNodeTypeClass(nodeType: NodeType): string {
   switch (nodeType) {
-    case 'TRANSFORMER':
-      return 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400';
-    case 'BUS_BAR':
-      return 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400';
-    case 'PDB_SINGLE':
-      return 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400';
-    case 'PDB_DOUBLE':
+    case 'transformer':
       return 'bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400';
-    case 'LOAD':
-      return 'bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400';
+    case 'panel':
+      return 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400';
+    case 'fixture':
+      return 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400';
     default:
       return 'bg-slate-50 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
   }

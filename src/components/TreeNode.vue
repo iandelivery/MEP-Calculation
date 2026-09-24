@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-import { ChevronRight, ChevronDown, Zap, CircleDot, Server, Cpu, Lightbulb, Link, Check, Plus, Trash2, Pencil, Copy, Trash } from 'lucide-vue-next';
+import { ChevronRight, ChevronDown, Zap, Server, Lightbulb, Link, Check, Plus, Trash2, Pencil, Copy, Trash } from 'lucide-vue-next';
 import { useTopologyStore } from '../stores/topology';
 import type { NodeType } from '../types';
 
@@ -10,6 +10,7 @@ const props = defineProps<{
     key: string;
     isShadow: boolean;
     nodeType?: NodeType;
+    mark?: string | null;
     children?: any[];
   };
   expandedKeys: Set<string>;
@@ -35,18 +36,72 @@ const contextMenu = ref({
 
 function getNodeIcon(nodeType?: NodeType) {
   switch (nodeType) {
-    case 'TRANSFORMER':
+    case 'transformer':
       return Zap;
-    case 'BUS_BAR':
-      return CircleDot;
-    case 'PDB_SINGLE':
+    case 'panel':
       return Server;
-    case 'PDB_DOUBLE':
-      return Cpu;
-    case 'LOAD':
+    case 'fixture':
       return Lightbulb;
     default:
       return Server;
+  }
+}
+
+function getNodeTypeLabel(nodeType?: NodeType): string {
+  switch (nodeType) {
+    case 'transformer':
+      return '变';
+    case 'panel':
+      return '箱';
+    case 'fixture':
+      return '用';
+    default:
+      return '未';
+  }
+}
+
+function getNodeTypeBgClass(nodeType?: NodeType, isShadow?: boolean): string {
+  if (isShadow) {
+    return 'bg-slate-100 dark:bg-slate-700';
+  }
+  switch (nodeType) {
+    case 'transformer':
+      return 'bg-amber-50 dark:bg-amber-900/30';
+    case 'panel':
+      return 'bg-blue-50 dark:bg-blue-900/30';
+    case 'fixture':
+      return 'bg-emerald-50 dark:bg-emerald-900/30';
+    default:
+      return 'bg-slate-50 dark:bg-slate-700';
+  }
+}
+
+function getNodeTypeIconClass(nodeType?: NodeType, isShadow?: boolean): string {
+  if (isShadow) {
+    return 'text-slate-400';
+  }
+  switch (nodeType) {
+    case 'transformer':
+      return 'text-amber-500';
+    case 'panel':
+      return 'text-blue-500';
+    case 'fixture':
+      return 'text-emerald-500';
+    default:
+      return 'text-slate-400';
+  }
+}
+
+function getNodeTypeBadgeClass(nodeType?: NodeType): string {
+  switch (nodeType) {
+    case 'transformer':
+      return 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400';
+    case 'panel':
+      return 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400';
+    case 'fixture':
+      return 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400';
+    default:
+      return 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400';
   }
 }
 
@@ -81,7 +136,7 @@ function cancelEdit() {
 }
 
 function handleContextMenu(e: MouseEvent) {
-  if (props.node.isShadow || props.node.nodeType !== 'TRANSFORMER') return;
+  if (props.node.isShadow || props.node.nodeType !== 'transformer') return;
   
   e.preventDefault();
   e.stopPropagation();
@@ -148,6 +203,7 @@ onUnmounted(() => {
       @click="emit('select', node.key)"
       @dblclick="startEdit"
       @contextmenu="handleContextMenu"
+      :title="`类型: ${getNodeTypeLabel(node.nodeType)} | 标识: ${node.mark || '无'} | ID: ${node.key.replace('-shadow', '')}`"
     >
       <button
         v-if="node.children && node.children.length > 0"
@@ -160,11 +216,11 @@ onUnmounted(() => {
       <div v-else class="w-5"></div>
 
       <div class="relative">
-        <div class="w-6 h-6 rounded-md flex items-center justify-center" :class="node.isShadow ? 'bg-slate-100 dark:bg-slate-700' : 'bg-slate-50 dark:bg-slate-700'">
+        <div class="w-6 h-6 rounded-md flex items-center justify-center" :class="getNodeTypeBgClass(node.nodeType, node.isShadow)">
           <component
             :is="node.isShadow ? Link : getNodeIcon(node.nodeType)"
             class="w-3.5 h-3.5"
-            :class="node.isShadow ? 'text-slate-400' : 'text-blue-500'"
+            :class="getNodeTypeIconClass(node.nodeType, node.isShadow)"
           />
         </div>
         <div
@@ -174,6 +230,14 @@ onUnmounted(() => {
           <Check class="w-1.5 h-1.5 text-white" />
         </div>
       </div>
+
+      <span
+        v-if="node.nodeType && !node.isShadow"
+        class="text-[10px] px-1.5 py-0.5 rounded font-medium flex-shrink-0"
+        :class="getNodeTypeBadgeClass(node.nodeType)"
+      >
+        {{ getNodeTypeLabel(node.nodeType) }}
+      </span>
 
       <template v-if="isEditing">
         <input
@@ -185,9 +249,14 @@ onUnmounted(() => {
           @blur="commitEdit"
         />
       </template>
-      <span v-else class="flex-1 min-w-0 text-sm font-medium truncate" :class="node.isShadow ? 'opacity-50 italic text-slate-400 dark:text-slate-500' : ''">
-        {{ node.title }}
-      </span>
+      <div v-else class="flex-1 min-w-0 flex items-center gap-1">
+        <span class="text-sm font-medium truncate" :class="node.isShadow ? 'opacity-50 italic text-slate-400 dark:text-slate-500' : ''">
+          {{ node.title }}
+        </span>
+        <span v-if="node.mark" class="text-xs text-slate-400 dark:text-slate-500 flex-shrink-0">
+          ({{ node.mark }})
+        </span>
+      </div>
 
       <span v-if="node.isShadow" class="text-[10px] text-slate-400 dark:text-slate-500 px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700 rounded">
         备用

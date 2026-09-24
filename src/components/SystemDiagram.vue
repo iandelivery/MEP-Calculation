@@ -57,7 +57,7 @@ const edges = computed(() => {
       });
     }
 
-    if (node.nodeType === 'PDB_DOUBLE' && node.backupParentId && node.backupParentId !== node.parentId) {
+    if (node.backupParentId && node.backupParentId !== node.parentId) {
       edgeList.push({
         id: `${node.backupParentId}-${node.id}-backup`,
         source: node.backupParentId,
