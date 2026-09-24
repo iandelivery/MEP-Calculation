@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { AlertTriangle, Zap, CircleDot, Server, Cpu, Lightbulb, Link, Pencil } from 'lucide-vue-next';
+import { AlertTriangle, Link, Pencil } from 'lucide-vue-next';
 import { useTopologyStore } from '../stores/topology';
-import type { PowerNode } from '../types';
+import type { PowerNode, PanelType, PanelSupplyMode, FixtureType } from '../types';
+import { PANEL_TYPE_OPTIONS, PANEL_SUPPLY_MODE_OPTIONS, FIXTURE_TYPE_OPTIONS, NODE_TYPE_OPTIONS } from '../types';
 
 const store = useTopologyStore();
 
@@ -38,24 +39,7 @@ const isShadowMode = computed(() => {
   const selectedId = store.selectedNodeId;
   if (!selectedId) return false;
   const nodeData = store.nodes[selectedId];
-  return nodeData?.nodeType === 'PDB_DOUBLE';
-});
-
-const nodeTypeLabel = computed(() => {
-  switch (node.value?.nodeType) {
-    case 'TRANSFORMER':
-      return { label: '变压器', icon: Zap, color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/30' };
-    case 'BUS_BAR':
-      return { label: '母线', icon: CircleDot, color: 'text-green-500', bg: 'bg-green-50 dark:bg-green-900/30' };
-    case 'PDB_SINGLE':
-      return { label: '单电源配电箱', icon: Server, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-900/30' };
-    case 'PDB_DOUBLE':
-      return { label: '双电源切换箱', icon: Cpu, color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-900/30' };
-    case 'LOAD':
-      return { label: '用电负荷', icon: Lightbulb, color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-900/30' };
-    default:
-      return { label: '未知类型', icon: Server, color: 'text-gray-500', bg: 'bg-gray-50 dark:bg-gray-700' };
-  }
+  return !!nodeData?.backupParentId;
 });
 
 const displayValues = ref({
@@ -104,6 +88,55 @@ function handleFireLoadChange(event: Event) {
   const target = event.target as HTMLInputElement;
   handleFieldChange('isFireLoad', target.checked);
 }
+
+function handleNodeTypeChange(event: Event) {
+  const target = event.target as HTMLSelectElement;
+  const newType = target.value as PowerNode['nodeType'];
+  if (store.selectedNodeId) {
+    store.updateNodeType(store.selectedNodeId, newType);
+  }
+}
+
+function handlePanelTypeChange(event: Event) {
+  const target = event.target as HTMLSelectElement;
+  handleFieldChange('panelType', target.value as PanelType);
+}
+
+function handleSupplyModeChange(event: Event) {
+  const target = event.target as HTMLSelectElement;
+  handleFieldChange('supplyMode', target.value as PanelSupplyMode);
+}
+
+function handleFixtureCategoryChange(event: Event) {
+  const target = event.target as HTMLSelectElement;
+  handleFieldChange('category', target.value as FixtureType);
+}
+
+function handleManualOverrideChange(event: Event) {
+  const target = event.target as HTMLInputElement;
+  handleFieldChange('isManualOverride', target.checked);
+}
+
+const nodeTypeLabel = computed(() => {
+  switch (node.value?.nodeType) {
+    case 'transformer':
+      return '变压器';
+    case 'panel':
+      return '配电箱';
+    case 'fixture':
+      return '用电设备';
+    default:
+      return '未知';
+  }
+});
+
+const rating = computed(() => node.value?.rating || null);
+
+function handleRatingChange(field: 'ratedVoltage' | 'ratedCurrent' | 'ratedPower' | 'shortCircuitRating', value: number) {
+  if (rating.value) {
+    handleFieldChange('rating', { ...rating.value, [field]: value });
+  }
+}
 </script>
 
 <template>
@@ -145,10 +178,16 @@ function handleFireLoadChange(event: Event) {
               </template>
             </div>
             <div class="flex items-center gap-2 mt-1.5">
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium" :class="[nodeTypeLabel.bg, nodeTypeLabel.color]">
-                <component :is="nodeTypeLabel.icon" class="w-3.5 h-3.5" />
-                {{ nodeTypeLabel.label }}
-              </span>
+              <select
+                :value="node.nodeType"
+                :disabled="isShadowMode || node.nodeType === 'transformer'"
+                class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                @change="handleNodeTypeChange"
+              >
+                <option v-for="opt in NODE_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
               <span v-if="node.isFireLoad" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 dark:bg-red-900/30 text-red-500">
                 <Link class="w-3.5 h-3.5" />
                 消防负荷
@@ -169,13 +208,28 @@ function handleFireLoadChange(event: Event) {
         </div>
       </div>
 
-      <div class="flex-1 overflow-auto p-4 space-y-5">
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-5">
+        <!-- 参数设置 -->
         <div>
           <div class="flex items-center gap-2 mb-3">
             <div class="w-1.5 h-4 bg-blue-500 rounded-full"></div>
             <h4 class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">参数设置</h4>
           </div>
           <div class="space-y-3">
+            <!-- 标识编码 Mark (all types) -->
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">标识编码 (Mark)</label>
+              <input
+                type="text"
+                :value="node.mark || ''"
+                placeholder="如 T1, AL1"
+                :disabled="isShadowMode"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                @input="(e) => handleFieldChange('mark', (e.target as HTMLInputElement).value || null)"
+              />
+            </div>
+
+            <!-- 设备容量 Pe (all types) -->
             <div>
               <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">设备容量 Pe (kW)</label>
               <input
@@ -189,6 +243,7 @@ function handleFireLoadChange(event: Event) {
               />
             </div>
 
+            <!-- 需要系数 Kx (all types) -->
             <div>
               <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">需要系数 Kx</label>
               <input
@@ -203,6 +258,7 @@ function handleFireLoadChange(event: Event) {
               />
             </div>
 
+            <!-- 功率因数 Cosφ (all types) -->
             <div>
               <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">功率因数 Cosφ</label>
               <input
@@ -217,6 +273,7 @@ function handleFireLoadChange(event: Event) {
               />
             </div>
 
+            <!-- 消防负荷 (all types) -->
             <div class="flex items-center justify-between">
               <label class="text-xs font-medium text-slate-500 dark:text-slate-400">消防负荷</label>
               <label class="relative inline-flex items-center cursor-pointer">
@@ -230,9 +287,165 @@ function handleFireLoadChange(event: Event) {
                 <div class="w-9 h-5 bg-slate-200 dark:bg-slate-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500 disabled:opacity-50"></div>
               </label>
             </div>
+
+            <!-- Panel-specific fields -->
+            <template v-if="node.nodeType === 'panel'">
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-700">
+                <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">配电箱属性</div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">配电箱类型</label>
+                <select
+                  :value="node.panelType"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @change="handlePanelTypeChange"
+                >
+                  <option v-for="opt in PANEL_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">供电方式</label>
+                <select
+                  :value="node.supplyMode"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @change="handleSupplyModeChange"
+                >
+                  <option v-for="opt in PANEL_SUPPLY_MODE_OPTIONS" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">最大插槽数</label>
+                <input
+                  type="number"
+                  :value="node.maxSlotCount || 24"
+                  min="1"
+                  step="1"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @input="(e) => handleFieldChange('maxSlotCount', parseInt((e.target as HTMLInputElement).value) || 24)"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">重复数量</label>
+                <input
+                  type="number"
+                  :value="node.repeatCount || 1"
+                  min="1"
+                  step="1"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @input="(e) => handleFieldChange('repeatCount', parseInt((e.target as HTMLInputElement).value) || 1)"
+                />
+              </div>
+
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-medium text-slate-500 dark:text-slate-400">手动覆盖计算结果</label>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    :checked="node.isManualOverride || false"
+                    :disabled="isShadowMode"
+                    class="sr-only peer"
+                    @change="handleManualOverrideChange"
+                  />
+                  <div class="w-9 h-5 bg-slate-200 dark:bg-slate-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500 disabled:opacity-50"></div>
+                </label>
+              </div>
+            </template>
+
+            <!-- Transformer-specific fields -->
+            <template v-if="node.nodeType === 'transformer'">
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-700">
+                <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">变压器属性</div>
+              </div>
+
+              <div v-if="rating">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">额定电压 (kV)</label>
+                <input
+                  type="number"
+                  :value="rating.ratedVoltage"
+                  min="0"
+                  step="0.01"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @input="(e) => handleRatingChange('ratedVoltage', parseFloat((e.target as HTMLInputElement).value) || 0)"
+                />
+              </div>
+
+              <div v-if="rating">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">额定电流 (A)</label>
+                <input
+                  type="number"
+                  :value="rating.ratedCurrent"
+                  min="0"
+                  step="0.1"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @input="(e) => handleRatingChange('ratedCurrent', parseFloat((e.target as HTMLInputElement).value) || 0)"
+                />
+              </div>
+
+              <div v-if="rating">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">额定功率 (kVA)</label>
+                <input
+                  type="number"
+                  :value="rating.ratedPower"
+                  min="0"
+                  step="1"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @input="(e) => handleRatingChange('ratedPower', parseFloat((e.target as HTMLInputElement).value) || 0)"
+                />
+              </div>
+
+              <div v-if="rating">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">短路耐受电流 (kA)</label>
+                <input
+                  type="number"
+                  :value="rating.shortCircuitRating"
+                  min="0"
+                  step="0.1"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @input="(e) => handleRatingChange('shortCircuitRating', parseFloat((e.target as HTMLInputElement).value) || 0)"
+                />
+              </div>
+            </template>
+
+            <!-- Fixture-specific fields -->
+            <template v-if="node.nodeType === 'fixture'">
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-700">
+                <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">用电设备属性</div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">设备类型</label>
+                <select
+                  :value="node.category"
+                  :disabled="isShadowMode"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  @change="handleFixtureCategoryChange"
+                >
+                  <option v-for="opt in FIXTURE_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </div>
+            </template>
           </div>
         </div>
 
+        <!-- 计算结果 -->
         <div>
           <div class="flex items-center gap-2 mb-3">
             <div class="w-1.5 h-4 bg-emerald-500 rounded-full"></div>
@@ -273,6 +486,7 @@ function handleFireLoadChange(event: Event) {
           </div>
         </div>
 
+        <!-- 节点信息 -->
         <div>
           <div class="flex items-center gap-2 mb-3">
             <div class="w-1.5 h-4 bg-slate-400 rounded-full"></div>
@@ -284,10 +498,14 @@ function handleFireLoadChange(event: Event) {
               <span class="text-xs font-mono text-slate-600 dark:text-slate-300">{{ node.id }}</span>
             </div>
             <div class="flex justify-between items-center">
+              <span class="text-xs text-slate-400">节点类型</span>
+              <span class="text-xs text-slate-600 dark:text-slate-300">{{ nodeTypeLabel }}</span>
+            </div>
+            <div class="flex justify-between items-center">
               <span class="text-xs text-slate-400">父节点</span>
               <span class="text-xs text-slate-600 dark:text-slate-300">{{ node.parentId || '无' }}</span>
             </div>
-            <div v-if="node.nodeType === 'PDB_DOUBLE'" class="flex justify-between items-center">
+            <div v-if="node.backupParentId" class="flex justify-between items-center">
               <span class="text-xs text-slate-400">备供母线</span>
               <span class="text-xs text-slate-600 dark:text-slate-300">{{ node.backupParentId || '无' }}</span>
             </div>
