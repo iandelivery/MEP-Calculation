@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, nextTick } from 'vue';
-import { Database, PlayCircle, Download, ChevronRight, ChevronLeft, FileText, Network, Moon, Sun } from 'lucide-vue-next';
+import { computed, ref, onMounted } from 'vue';
+import { Database, PlayCircle, Download, ChevronRight, ChevronLeft, Moon, Sun } from 'lucide-vue-next';
 import { useTopologyStore } from '../stores/topology';
 import { useColorModeStore } from '../stores/colorMode';
 import TopologyTree from '../components/TopologyTree.vue';
-import SystemDiagram from '../components/SystemDiagram.vue';
 import CalculationReportTable from '../components/CalculationReportTable.vue';
 import ElectricalPropertyPanel from '../components/ElectricalPropertyPanel.vue';
 
 const store = useTopologyStore();
 const colorModeStore = useColorModeStore();
-const mainContentRef = ref<HTMLElement | null>(null);
-const activeTab = ref<'diagram' | 'report'>('diagram');
 const leftPanelCollapsed = ref(false);
 const rightPanelCollapsed = ref(false);
 
@@ -55,12 +52,6 @@ function handleExportReport() {
 
 onMounted(() => {
   colorModeStore.init();
-  nextTick(() => {
-    if (mainContentRef.value) {
-      const height = mainContentRef.value.offsetHeight;
-      mainContentRef.value.style.height = `${height}px`;
-    }
-  });
 });
 </script>
 
@@ -136,66 +127,30 @@ onMounted(() => {
         </button>
       </div>
 
-      <main ref="mainContentRef" class="flex-1 flex flex-col overflow-hidden">
-        <div class="flex border-b border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 transition-colors duration-300">
-          <button
-            class="flex items-center gap-2 px-5 py-3 text-sm font-medium transition-all duration-150 relative"
-            :class="[
-              activeTab === 'diagram' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-            ]"
-            @click="activeTab = 'diagram'"
-          >
-            <Network class="w-4 h-4" />
-            <span>系统单线图</span>
-            <div
-              v-if="activeTab === 'diagram'"
-              class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 rounded-t"
-            ></div>
-          </button>
-          <button
-            class="flex items-center gap-2 px-5 py-3 text-sm font-medium transition-all duration-150 relative"
-            :class="[
-              activeTab === 'report' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-            ]"
-            @click="activeTab = 'report'"
-          >
-            <FileText class="w-4 h-4" />
-            <span>计算报表</span>
-            <div
-              v-if="activeTab === 'report'"
-              class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 rounded-t"
-            ></div>
-          </button>
-        </div>
-
-        <div class="flex-1 min-h-0 overflow-hidden">
-          <div v-if="activeTab === 'diagram'" class="h-full">
-            <SystemDiagram />
-          </div>
-          <div v-else class="h-full overflow-auto">
-            <CalculationReportTable />
-          </div>
-        </div>
-      </main>
-
       <div class="relative">
         <aside
-          class="flex-shrink-0 overflow-hidden transition-all duration-300"
+          class="h-full flex-shrink-0 overflow-hidden transition-all duration-300"
           :class="rightPanelCollapsed ? 'w-0' : 'w-[320px]'"
         >
           <ElectricalPropertyPanel v-show="!rightPanelCollapsed" />
         </aside>
-        
+
         <button
-          class="absolute top-1/2 -translate-y-1/2 -translate-x-full z-10 flex items-center justify-center w-6 h-10 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-l-lg shadow-sm flex-shrink-0 transition-all duration-150 border border-r-0 border-slate-200 dark:border-slate-600 hover:shadow-md"
-          :style="{ right: rightPanelCollapsed ? '0px' : 'calc(320px - 24px)' }"
+          class="absolute top-1/2 -translate-y-1/2 translate-x-full z-10 flex items-center justify-center w-6 h-10 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-r-lg shadow-sm flex-shrink-0 transition-all duration-150 border border-l-0 border-slate-200 dark:border-slate-600 hover:shadow-md"
+          :style="{ right: rightPanelCollapsed ? '-24px' : '0px' }"
           @click="rightPanelCollapsed = !rightPanelCollapsed"
-          :title="rightPanelCollapsed ? '展开右侧面板' : '收起右侧面板'"
+          :title="rightPanelCollapsed ? '展开属性面板' : '收起属性面板'"
         >
-          <ChevronLeft v-if="rightPanelCollapsed" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <ChevronRight v-else class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <ChevronRight v-if="rightPanelCollapsed" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <ChevronLeft v-else class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
         </button>
       </div>
+
+      <main class="flex-1 flex flex-col overflow-hidden">
+        <div class="flex-1 min-h-0 overflow-auto">
+          <CalculationReportTable />
+        </div>
+      </main>
     </div>
   </div>
 </template>
